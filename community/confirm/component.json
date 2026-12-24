@@ -1,0 +1,9 @@
+{
+  "slug": "confirm",
+  "name": "Confirmation",
+  "category": "Input",
+  "description": "Ask a yes or no question.",
+  "keys": "Press Y or N to choose. Backspace resets the answer.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "select",
+  "name": "Select Menu",
+  "category": "Input",
+  "description": "Choose an option with the keyboard.",
+  "keys": "Use up and down arrows, then Enter to confirm or reopen.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "input",
+  "name": "Text Input",
+  "category": "Input",
+  "description": "Capture a short line of text.",
+  "keys": "Type a project name. Enter locks or unlocks it. Backspace deletes a character.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

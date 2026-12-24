@@ -1,0 +1,14 @@
+.tools/
+.next/
+out/
+node_modules/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+*.exe
+*.exe~
+.vercel/
+
+/public/registry/
+/dist/
+/ui/

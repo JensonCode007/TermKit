@@ -1,0 +1,9 @@
+{
+  "slug": "status",
+  "name": "Status Panel",
+  "category": "Display",
+  "description": "Group service health indicators.",
+  "keys": "Press Space to toggle the worker’s status.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

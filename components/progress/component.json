@@ -1,0 +1,9 @@
+{
+  "slug": "progress",
+  "name": "Progress Bar",
+  "category": "Feedback",
+  "description": "Track completion with a percentage.",
+  "keys": "Use left and right arrows to adjust progress.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

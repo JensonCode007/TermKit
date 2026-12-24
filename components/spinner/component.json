@@ -1,0 +1,9 @@
+{
+  "slug": "spinner",
+  "name": "Spinner",
+  "category": "Feedback",
+  "description": "Show that a task is running.",
+  "keys": "Watch the dots cycle. Press Esc to quit.",
+  "author": "TermKit",
+  "version": "0.1.0"
+}

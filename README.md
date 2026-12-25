@@ -4,11 +4,25 @@ Install editable Go packages into your own Bubble Tea v2 app. The local CLI embe
 
 ## Choose your workflow
 
+### Terminal customization
+
+Press **F2** in the component picker or run `termkit personalize` to preview prompt colors, layout, directory and clock. On Windows, apply the PowerShell prompt and Windows Terminal theme separately. [Customization guide](docs/terminal-customization.md)
+
+| Terminal designer | PowerShell prompt |
+| --- | --- |
+| ![Lagoon palette with a two-line prompt and live preview](docs/screenshots/terminal-designer.png) | ![PowerShell showing the clock and current directory](docs/screenshots/powershell-prompt.png) |
+
+### Build a Go application
+
 **Website** • Browse the gallery, open Source and copy the code into the displayed path in your Go module. Add the Bubble Tea and Lip Gloss dependencies below. The website uses simulated previews. The copied code is the real Go component.
 
 **Terminal** • From a Windows checkout, run `.\install.ps1` in PowerShell. It builds the CLI into your user profile and adds its bin directory to your user PATH. Run it again after changing the CLI or components. On other platforms run `go install ./cmd/termkit` with Go 1.27.5 and put your Go bin directory on PATH.
 
 In a new terminal, change to the project that will receive the files. Run `termkit` and type a name, ID or category. Arrows select a result. Enter opens the live editor. Esc returns to search. Ctrl+S opens the export prompt and Enter saves the file. Use Ctrl+U to clear a text field. To save a second variant, change the export folder.
+
+| Component picker | Progress bar editor |
+| --- | --- |
+| ![Searchable list of six components with Progress Bar selected](docs/screenshots/component-picker.png) | ![Mint progress bar preview at 70 percent with adjustable settings](docs/screenshots/progress-editor.png) |
 
 | Direct command | Settings |
 | --- | --- |

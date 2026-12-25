@@ -12,6 +12,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	registry "termkit.local/gallery"
+	"termkit.local/gallery/internal/personalize"
 	"termkit.local/gallery/internal/playground"
 	"termkit.local/gallery/internal/remote"
 	"termkit.local/gallery/internal/source"
@@ -20,7 +21,7 @@ import (
 var version = "dev"
 var defaultRegistry string
 
-const usage = "termkit [browse] | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version"
+const usage = "termkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
 const deps = "go get charm.land/bubbletea/v2@v2.4.1 charm.land/lipgloss/v2@v2.1.1"
 const config = "{\"schemaVersion\":1,\"directory\":\"ui\"}\n"
 
@@ -50,6 +51,21 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "apply", "restore", "reset", "uninstall":
+		message, err := personalize.Manage(args)
+		if message != "" {
+			fmt.Println(message)
+		}
+		return err
+	case "personalize", "shell":
+		if len(args) != 1 {
+			return errors.New(usage)
+		}
+		if args[0] == "shell" {
+			return personalize.RunSaved()
+		}
+		_, err := tea.NewProgram(personalize.New()).Run()
+		return err
 	case "version", "--version":
 		fmt.Println("termkit", version)
 		return nil

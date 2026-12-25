@@ -12,6 +12,23 @@ import (
 	registry "termkit.local/gallery"
 )
 
+func TestPersonalizeShortcut(t *testing.T) {
+	t.Setenv("TERMKIT_HOME", t.TempDir())
+	app, err := Open("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	app, _ = app.Update(tea.PasteMsg{Content: "status"})
+	app, _ = app.Update(tea.KeyPressMsg{Code: tea.KeyF2})
+	if app.(browser).designer == nil {
+		t.Fatal("F2 did not open designer")
+	}
+	app, _ = app.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	if b := app.(browser); b.designer != nil || b.query.Text != "status" {
+		t.Fatal("catalog search was lost")
+	}
+}
+
 func TestPicker(t *testing.T) {
 	app, err := Open("")
 	if err != nil {

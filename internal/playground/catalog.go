@@ -8,10 +8,12 @@ import (
 
 	registry "termkit.local/gallery"
 	"termkit.local/gallery/components/input"
+	"termkit.local/gallery/internal/personalize"
 	"termkit.local/gallery/internal/remote"
 )
 
 type browser struct {
+	designer  *personalize.Designer
 	items     []registry.Item
 	query     input.Input
 	cursor    int
@@ -109,6 +111,16 @@ func (b browser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if k == "ctrl+c" {
 		return b, tea.Quit
 	}
+	if b.designer != nil {
+		if (k == "esc" || k == "q") && !b.designer.Managing() {
+			b.designer = nil
+			return b, nil
+		}
+		next, cmd := b.designer.Update(msg)
+		d := next.(personalize.Designer)
+		b.designer = &d
+		return b, cmd
+	}
 	if b.editor != nil {
 		if k == "esc" && !b.editor.saving {
 			b.editor = nil
@@ -121,6 +133,11 @@ func (b browser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	found := b.matches()
 	switch k {
+	case "f2":
+		next, _ := personalize.New().Update(b.size)
+		d := next.(personalize.Designer)
+		b.designer = &d
+		return b, nil
 	case "esc":
 		return b, tea.Quit
 	case "up", "shift+tab":
@@ -159,6 +176,9 @@ func (b browser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (b browser) View() tea.View {
+	if b.designer != nil {
+		return b.designer.View()
+	}
 	if b.editor != nil {
 		return b.editor.View()
 	}
@@ -173,7 +193,7 @@ func (b browser) View() tea.View {
 	if b.query.Text == "" {
 		query += muted.Render("Name, ID or category")
 	}
-	lines := []string{row(key.Render("TermKit"), label.Render(fmt.Sprintf("Components  %d/%d", len(found), len(b.items))), w), "", label.Foreground(cyan).Render("Search  ") + query, ""}
+	lines := []string{row(key.Render("TermKit"), label.Render(fmt.Sprintf("Components  %d/%d", len(found), len(b.items))), w), key.Render("F2") + " Personalize my terminal", label.Foreground(cyan).Render("Search  ") + query, ""}
 	if h < 10 {
 		lines = lines[2:3]
 	}

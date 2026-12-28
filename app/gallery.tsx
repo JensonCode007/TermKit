@@ -1,10 +1,11 @@
 "use client";
 import Stack from "./stack";
+import Downloads, { repo } from "./downloads";
 import { Sketch, Walkthrough, Personalize } from "./studio";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  BookOpen,
+  Download,
   Check,
   Copy,
   Search,
@@ -253,9 +254,9 @@ export default function Gallery({ items }: { items: Item[] }) {
   const [query, setQuery] = useState("");
   const [list, setList] = useState(false);
   const [light, setLight] = useState(true);
-  const [active, setActive] = useState<Item | "Docs" | "Contribute" | null>(
-    null,
-  );
+  const [active, setActive] = useState<
+    Item | "Downloads" | "Docs" | "Contribute" | null
+  >(null);
   const [source, setSource] = useState(false);
   const [reset, setReset] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
@@ -267,6 +268,7 @@ export default function Gallery({ items }: { items: Item[] }) {
   useEffect(() => {
     if (active) {
       modal.current?.showModal();
+      if (modal.current) modal.current.scrollTop = 0;
       modal.current?.querySelector<HTMLElement>(".stage")?.focus();
     }
   }, [active, source, reset]);
@@ -411,8 +413,8 @@ export default function Gallery({ items }: { items: Item[] }) {
             <a className="primary" href="#components">
               Browse components <ArrowRight />
             </a>
-            <button className="secondary" onClick={() => open("Docs")}>
-              <BookOpen /> Get started
+            <button className="secondary" onClick={() => open("Downloads")}>
+              <Download /> Download
             </button>
           </div>
         </section>
@@ -486,9 +488,14 @@ export default function Gallery({ items }: { items: Item[] }) {
           </div>
         </section>
         <Walkthrough />
-        <Personalize />
+        <Personalize download={() => open("Downloads")} />
         <footer>
-          TermKit <span>Go snapshots · Open a component for details</span>
+          <span>TermKit · MIT</span>
+          <div className="resource-links">
+            <button onClick={() => open("Downloads")}>Download</button>
+            <a href={repo}>GitHub</a>
+            <a href={repo + "/issues/new/choose"}>Report an issue</a>
+          </div>
         </footer>
       </div>
       <dialog
@@ -506,7 +513,9 @@ export default function Gallery({ items }: { items: Item[] }) {
           >
             <X />
           </button>
-          {active === "Docs" ? (
+          {active === "Downloads" ? (
+            <Downloads />
+          ) : active === "Docs" ? (
             <>
               <h2>Use a component</h2>
               <p>
@@ -531,11 +540,11 @@ export default function Gallery({ items }: { items: Item[] }) {
               </p>
               <h3>Customize in your terminal</h3>
               <p>
-                From a TermKit checkout, use Go 1.27.5 to install the CLI. Make
-                sure your Go bin directory is on PATH. On Windows you can also
-                run the included install.ps1 script.
+                <button className="secondary" onClick={() => open("Downloads")}>
+                  <Download />
+                  Download TermKit
+                </button>
               </p>
-              <pre>go install ./cmd/termkit</pre>
               <p>
                 In your project, run <code>termkit</code> to browse or open an
                 editor directly. Ctrl+S exports your customized source.
@@ -562,9 +571,9 @@ export default function Gallery({ items }: { items: Item[] }) {
               <h2>Contribute a component</h2>
               <Stack />
               <p>
-                Start from community/confirm in a fork of TermKit. Give your
-                folder a unique lowercase name, then update component.json with
-                your name, version, description, controls and author credit.
+                Fork TermKit and open the community folder in your checkout.
+                Create a starter component, then edit component.json and
+                component.go to make it yours.
               </p>
               <p>
                 Include a reusable component.go and a behavior test. Review the
@@ -572,11 +581,22 @@ export default function Gallery({ items }: { items: Item[] }) {
                 Check keyboard controls and narrow terminals. Use only code you
                 have permission to share.
               </p>
-              <pre>{"go test ./...\nnpm run build"}</pre>
+              <pre>
+                {
+                  "termkit create my-widget\ntermkit validate my-widget\ntermkit audit my-widget"
+                }
+              </pre>
               <p>
                 Open a pull request with a short demo and test results.
                 Maintainers review submissions before publication.
               </p>
+              <div className="resource-links">
+                <a href={repo + "/blob/main/CONTRIBUTING.md"}>
+                  Contributor guide <ArrowUpRight />
+                </a>
+                <a href={repo + "/issues/new/choose"}>Suggest a component</a>
+                <a href={repo + "/compare"}>Open a pull request</a>
+              </div>
             </>
           ) : (
             active && (

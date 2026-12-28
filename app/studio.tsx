@@ -56,7 +56,7 @@ const designSteps = [
   ],
 ];
 
-export function Personalize() {
+export function Personalize({ download }: { download: () => void }) {
   const { ref, time, seek, play, playing } = usePlayback(180, 125);
   const [copy, setCopy] = useState("Copy command");
   const step = time < 84 ? 0 : time < 132 ? 1 : 2;
@@ -80,32 +80,15 @@ export function Personalize() {
         instead of its full path. This demo is a replay. It won’t change
         anything on your computer.
       </p>
-      <details>
-        <summary>First time using TermKit? Set it up on Windows</summary>
-        <ol>
-          <li>
-            Install <a href="https://go.dev/dl/">Go for Windows</a> (1.27.5 or
-            later). TermKit uses it for setup. You won’t need to write code.
-          </li>
-          <li>
-            <a href="https://github.com/JensonCode007/TermKit/archive/refs/heads/main.zip">
-              Download the TermKit ZIP
-            </a>
-            , choose <strong>Extract All</strong> and open the folder containing{" "}
-            <code>install.ps1</code>.
-          </li>
-          <li>
-            In File Explorer, type <code>powershell</code> in the address bar
-            and press Enter. If you trust the downloaded project, run{" "}
-            <code>.\install.ps1</code>. This installs TermKit for your account.
-          </li>
-        </ol>
-      </details>
       <div className="launch">
+        <button onClick={download}>Download TermKit</button>
         <span>
-          Open PowerShell from the Windows Start menu. Paste this command and
-          press Enter.
+          On Windows, open the downloaded file and press <strong>F2</strong>. No
+          coding required.
         </span>
+      </div>
+      <div className="launch">
+        <span>Already installed on your PATH? Run this in your terminal.</span>
         <button
           title={copy}
           onClick={async () => {

@@ -618,3 +618,47 @@ main:not(.light) .meadow i {
     font-size: 14px;
   }
 }
+
+.downloads h2 {
+  margin-top: 8px;
+}
+.downloads .choices {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.choices button {
+  transition: none;
+  font-size: 14px;
+  flex: 1;
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.choices button[aria-pressed="true"] {
+  color: var(--green);
+  border-color: var(--green);
+}
+.downloads small {
+  display: block;
+  font: 12px var(--mono);
+  margin: 10px 0 20px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  font-size: 14px;
+  color: var(--green);
+}
+.resource-links a:hover,
+.resource-links button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 400px) {
+  .choices button {
+    font-size: 12px;
+  }
+}

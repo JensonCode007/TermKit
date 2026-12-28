@@ -29,6 +29,7 @@ jobs:
         run: go run -mod=readonly ./cmd/audit
       - run: go mod verify
       - run: node --test scripts/provenance.test.mjs
+      - run: npm run previews -- --check
       - run: npm ci
       - run: npm run build
       - run: go test ./...

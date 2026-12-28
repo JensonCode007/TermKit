@@ -43,17 +43,17 @@ export default function Stack() {
             <circle cx="2" cy="2" r=".65" fill="#81ffc2" opacity=".68" />
           </pattern>
           <linearGradient id="edge">
-            <stop stop-color="#20563d" />
-            <stop offset=".5" stop-color="#39865b" />
-            <stop offset=".501" stop-color="#163e2d" />
-            <stop offset="1" stop-color="#0a2219" />
+            <stop stopColor="#20563d" />
+            <stop offset=".5" stopColor="#39865b" />
+            <stop offset=".501" stopColor="#163e2d" />
+            <stop offset="1" stopColor="#0a2219" />
           </linearGradient>
           <linearGradient id="top" x2=".6" y2="1">
-            <stop stop-color="#194d35" />
-            <stop offset="1" stop-color="#0b1c16" />
+            <stop stopColor="#194d35" />
+            <stop offset="1" stopColor="#0b1c16" />
           </linearGradient>
           <radialGradient id="fade">
-            <stop offset=".28" stop-color="white" />
+            <stop offset=".28" stopColor="white" />
             <stop offset="1" />
           </radialGradient>
           <mask id="mask">

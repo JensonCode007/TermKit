@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import Gallery from "./gallery";
+import snapshots from "./previews.json";
+import { createHash } from "node:crypto";
 
 export default function Page() {
   const order = ["spinner", "progress", "select", "input", "status"];
@@ -20,10 +22,21 @@ export default function Page() {
           )
         )
           throw Error("Invalid metadata in " + slug);
+        const source = read("component.go").replaceAll("\r\n", "\n");
+        const preview = snapshots[slug as keyof typeof snapshots];
+        if (
+          !preview ||
+          preview.hash !== createHash("sha256").update(source).digest("hex")
+        )
+          throw Error(
+            "Missing or stale preview for " + slug + ". Run npm run previews.",
+          );
         return {
           ...meta,
+          snapshot: preview.text,
+          packageName: source.match(/^package (\w+)$/m)?.[1],
           bundled: root === "components",
-          source: read("component.go"),
+          source,
         };
       }),
   );

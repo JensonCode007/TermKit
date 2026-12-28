@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 
 type Item = {
+  snapshot: string;
+  packageName: string;
   slug: string;
   name: string;
   description: string;
@@ -31,7 +33,8 @@ type Item = {
   bundled: boolean;
 };
 const options = ["Production", "Staging", "Development"];
-function Preview({ slug, live = false }: { slug: string; live?: boolean }) {
+function Preview({ item, live = false }: { item: Item; live?: boolean }) {
+  const { slug, snapshot } = item;
   const [frame, setFrame] = useState(0);
   const [progress, setProgress] = useState(70);
   const [index, setIndex] = useState(0);
@@ -43,17 +46,19 @@ function Preview({ slug, live = false }: { slug: string; live?: boolean }) {
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    const id = setInterval(() => setFrame((f) => (f + 1) % 10), 90);
+    const id = setInterval(() => {
+      if (!document.hidden) setFrame((f) => (f + 1) % 10);
+    }, 100);
     return () => clearInterval(id);
   }, [slug]);
   const n = Math.floor((progress * 24) / 100);
   return (
     <div
-      className="stage"
+      className={"stage " + slug}
       tabIndex={live ? 0 : undefined}
       autoFocus={live}
       onKeyDown={(e) => {
-        if (!live) return;
+        if (!live || e.target !== e.currentTarget) return;
         const key = e.key;
         if (key.startsWith("Arrow") || key === " " || key === "Enter")
           e.preventDefault();
@@ -89,75 +94,133 @@ function Preview({ slug, live = false }: { slug: string; live?: boolean }) {
         }
       }}
     >
-      <span className="lights" aria-hidden>
-        ● ● ●
-      </span>
-      {slug === "spinner" ? (
-        <div className="flex items-center gap-3">
-          <b className="text-2xl">{"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[frame]}</b>Installing
-          packages...
-        </div>
-      ) : slug === "progress" ? (
-        <div className="flex gap-3 items-center">
-          <div className="bar">
-            {Array.from({ length: 24 }, (_, i) => (
-              <i key={i} className={i < n ? "lit" : ""} />
-            ))}
-          </div>
-          <b>{progress}%</b>
-        </div>
-      ) : slug === "select" ? (
-        done ? (
-          <b>✓ {options[index]}</b>
-        ) : (
-          <div className="menu">
-            Select environment
-            {options.map((o, i) => (
-              <div
-                key={o}
-                className={i === index ? "selected" : ""}
-                onClick={() => {
-                  if (live) {
-                    setIndex(i);
-                    setDone(true);
-                  }
-                }}
-              >
-                {i === index ? "❯ " : "  "}
-                {o}
+      <div className="terminal-window">
+        <span className="lights" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        {!live ? (
+          <div className="capture">
+            {snapshot.split("\n").map((line, i) => (
+              <div key={i} className={line.startsWith("❯") ? "picked" : ""}>
+                {slug === "spinner" ? (
+                  <>
+                    <b>{"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[frame]}</b>
+                    {line.slice(1)}
+                  </>
+                ) : (
+                  line
+                )}
               </div>
             ))}
           </div>
-        )
-      ) : slug === "input" ? (
-        done ? (
-          <b>✓ {value}</b>
         ) : (
-          <div>
-            Project name
-            <br />
-            <b>❯ </b>
-            {value}
-            <b>▌</b>
-          </div>
-        )
-      ) : slug === "confirm" ? (
-        <div>
-          Continue with installation? <b>{value || "[y/n]"}</b>
-        </div>
-      ) : slug === "status" ? (
-        <div className="panel">
-          API <b>● Online</b>
-          <br />
-          Worker{" "}
-          {done ? (
-            <span style={{ color: "#ffbd75" }}>● Offline</span>
-          ) : (
-            <b>● Online</b>
+          <>
+            {slug === "spinner" ? (
+              <div className="flex items-center gap-3">
+                <b className="text-2xl">{"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[frame]}</b>Installing
+                packages...
+              </div>
+            ) : slug === "progress" ? (
+              <div className="flex gap-3 items-center">
+                <div className="bar">
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i key={i} className={i < n ? "lit" : ""} />
+                  ))}
+                </div>
+                <b>{progress}%</b>
+              </div>
+            ) : slug === "select" ? (
+              done ? (
+                <b>✓ {options[index]}</b>
+              ) : (
+                <div className="menu">
+                  Select environment
+                  {options.map((o, i) => (
+                    <div
+                      key={o}
+                      className={i === index ? "selected" : ""}
+                      onClick={() => {
+                        if (live) {
+                          setIndex(i);
+                          setDone(true);
+                        }
+                      }}
+                    >
+                      {i === index ? "❯ " : "  "}
+                      {o}
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : slug === "input" ? (
+              done ? (
+                <b>✓ {value}</b>
+              ) : (
+                <div>
+                  Project name
+                  <br />
+                  <b>❯ </b>
+                  {value}
+                  <b>▌</b>
+                </div>
+              )
+            ) : slug === "confirm" ? (
+              <div>
+                Continue with installation? <b>{value || "[y/n]"}</b>
+              </div>
+            ) : slug === "status" ? (
+              <div className="panel">
+                API <b>● Online</b>
+                <br />
+                Worker{" "}
+                {done ? (
+                  <span style={{ color: "#ffbd75" }}>● Offline</span>
+                ) : (
+                  <b>● Online</b>
+                )}
+              </div>
+            ) : (
+              <div className="capture">{snapshot}</div>
+            )}
+          </>
+        )}
+      </div>
+      {live && (
+        <div className="demo-actions">
+          {slug === "progress" && (
+            <>
+              <button onClick={() => setProgress(Math.max(0, progress - 5))}>
+                − 5%
+              </button>
+              <button onClick={() => setProgress(Math.min(100, progress + 5))}>
+                + 5%
+              </button>
+            </>
+          )}
+          {slug === "confirm" &&
+            ["Yes", "No"].map((answer) => (
+              <button key={answer} onClick={() => setValue(answer)}>
+                {answer}
+              </button>
+            ))}
+          {slug === "status" && (
+            <button onClick={() => setDone(!done)}>Toggle worker</button>
+          )}
+          {slug === "input" && !done && (
+            <input
+              aria-label="Project name"
+              placeholder="Type a name"
+              value={value}
+              maxLength={24}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") setDone(true);
+              }}
+            />
           )}
         </div>
-      ) : (
-        <span>Run the Go example locally</span>
       )}
     </div>
   );
@@ -188,7 +251,7 @@ export default function Gallery({ items }: { items: Item[] }) {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [list, setList] = useState(false);
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState(true);
   const [active, setActive] = useState<Item | "Docs" | "Contribute" | null>(
     null,
   );
@@ -207,7 +270,7 @@ export default function Gallery({ items }: { items: Item[] }) {
     }
   }, [active, source, reset]);
   useEffect(() => {
-    setLight(localStorage.theme === "light");
+    setLight(localStorage.theme !== "dark");
     function shortcut(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
@@ -278,17 +341,29 @@ export default function Gallery({ items }: { items: Item[] }) {
       </header>
       <div className="wrap">
         <section className="hero">
-          <Stack />
-          <div className="eyebrow">OPEN SOURCE</div>
+          <div className="vista" aria-hidden="true">
+            <div className="scenery">
+              <span className="flock">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="smoke">
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          </div>
+          <div className="eyebrow">OPEN SOURCE / GO + BUBBLE TEA</div>
           <h1>
             Build better
             <br />
             <em>terminal interfaces.</em>
           </h1>
           <p>
-            Add Bubble Tea components to your Go project.
-            <br />
-            You own the source. No TermKit runtime required.
+            Copy ready-to-use components into your Go project. <br />
+            Customize every detail. Keep the source.
           </p>
           <div className="flex gap-3">
             <a className="primary" href="#components">
@@ -302,7 +377,7 @@ export default function Gallery({ items }: { items: Item[] }) {
         <section id="components">
           <div className="toolbar">
             <h2>
-              Components <sup>{String(items.length).padStart(2, "0")}</sup>
+              Components <sup>{String(shown.length).padStart(2, "0")}</sup>
             </h2>
             <div className="filters">
               {["All", ...new Set(items.map((i) => i.category))].map((f) => (
@@ -334,9 +409,9 @@ export default function Gallery({ items }: { items: Item[] }) {
           </div>
           <div className={list ? "cards rows" : "cards"}>
             {shown.map((i) => (
-              <article key={i.slug}>
+              <article key={i.slug} data-kind={i.slug}>
                 <button className="card" onClick={() => open(i)}>
-                  <Preview slug={i.slug} />
+                  <Preview item={i} />
                   <div className="caption">
                     <h3>{i.name}</h3>
                     <p>{i.description}</p>
@@ -368,8 +443,7 @@ export default function Gallery({ items }: { items: Item[] }) {
           </div>
         </section>
         <footer>
-          TermKit v0.1.0{" "}
-          <span>Simulated previews · Open a component to try it</span>
+          TermKit <span>Go snapshots · Open a component for details</span>
         </footer>
       </div>
       <dialog
@@ -441,21 +515,22 @@ export default function Gallery({ items }: { items: Item[] }) {
           ) : active === "Contribute" ? (
             <>
               <h2>Contribute a component</h2>
+              <Stack />
               <p>
                 Start from community/confirm in a fork of TermKit. Give your
                 folder a unique lowercase name, then update component.json with
                 your name, version, description, controls and author credit.
               </p>
               <p>
-                Include a reusable component.go, a behavior test and a browser
-                simulation in app/gallery.tsx. Check keyboard controls and
-                narrow terminals. Use only code you have permission to share.
+                Include a reusable component.go and a behavior test. Review the
+                code and run npm run previews to capture its initial Go view.
+                Check keyboard controls and narrow terminals. Use only code you
+                have permission to share.
               </p>
               <pre>{"go test ./...\nnpm run build"}</pre>
               <p>
                 Open a pull request with a short demo and test results.
-                Maintainers review submissions before publication. Public
-                submissions open when the repository launches.
+                Maintainers review submissions before publication.
               </p>
             </>
           ) : (
@@ -470,12 +545,9 @@ export default function Gallery({ items }: { items: Item[] }) {
                     <p>
                       Save the copied source as{" "}
                       <code>ui/{active.slug}/component.go</code>. Import it as{" "}
+                      <code>{active.packageName}</code> and call{" "}
                       <code>
-                        {active.slug === "select" ? "selectmenu" : active.slug}
-                      </code>{" "}
-                      and call{" "}
-                      <code>
-                        {active.slug === "select" ? "selectmenu" : active.slug}
+                        {active.packageName}
                         .New()
                       </code>
                       .
@@ -516,8 +588,19 @@ export default function Gallery({ items }: { items: Item[] }) {
                   </>
                 ) : (
                   <>
-                    <Preview key={reset} slug={active.slug} live />
-                    <p>Simulated preview · {active.keys}</p>
+                    <Preview key={reset} item={active} live />
+                    <p>
+                      {[
+                        "spinner",
+                        "progress",
+                        "input",
+                        "confirm",
+                        "status",
+                        "select",
+                      ].includes(active.slug)
+                        ? "Browser demo · " + active.keys
+                        : "Captured Go output · " + active.keys}
+                    </p>
                     <div className="flex gap-3">
                       <button
                         className="primary"

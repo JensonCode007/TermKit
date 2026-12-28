@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "",
   "scripts": {
+    "previews": "node scripts/previews.mjs",
     "test": "tsc --noEmit",
     "dev": "next dev --webpack",
     "build": "next build --webpack",

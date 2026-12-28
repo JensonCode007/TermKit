@@ -1,0 +1,26 @@
+{
+  "input": {
+    "hash": "2db162b0427137947b1ad552b5422686ba6334270e1cf06eab6e8969fc0dc162",
+    "text": "Project name\n❯ ▌"
+  },
+  "progress": {
+    "hash": "04d70ca224c1191d1d5c05d32a022fe330e44d353ca95e01e46b22e7136db651",
+    "text": "████████████████░░░░░░░░  70%"
+  },
+  "select": {
+    "hash": "306988baf688b954c08ab8e0a0e7379abc576ef5cba62f68a5e64f9df7ded002",
+    "text": "Select environment\n❯ Production\n  Staging\n  Development"
+  },
+  "spinner": {
+    "hash": "7000f604926e36a15350d9793056878e4b1e26b403c8779163ec128a45839c14",
+    "text": "⠋ Installing packages..."
+  },
+  "status": {
+    "hash": "4f18ef806fcb9545351e910aad2fd89782fb501ce27064b23e0041da21e59407",
+    "text": "╭───────────────────╮\n│ API      ● Online │\n│ Worker   ● Online │\n╰───────────────────╯"
+  },
+  "confirm": {
+    "hash": "365c752c317a0e3b649b097360ddf2f5d29f7f3b6756c27cc73c0497be2a397e",
+    "text": "Continue with installation? [y/n]"
+  }
+}

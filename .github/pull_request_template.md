@@ -4,6 +4,8 @@ Describe the component or fix. For a component, include its ID, version, authors
 
 ## Checks
 
+- [ ] I reviewed component code before running `npm run previews` and committed any changed snapshots.
+
 - [ ] I ran `go run ./cmd/audit` and reviewed all changes to the component, tests and build scripts.
 
 - [ ] I tested the keyboard controls and a narrow terminal.

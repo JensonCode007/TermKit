@@ -5,7 +5,7 @@ main {
 .brand,
 h1,
 .toolbar h2,
-:is(#workflow, #customize) h2,
+:is(#workflow, #customize, #composer) h2,
 .inside h2 {
   font-family: var(--pixel);
   font-weight: 400;
@@ -23,7 +23,7 @@ h1 {
 .inside h2 {
   font-size: 40px;
 }
-:is(#workflow, #customize) h2 {
+:is(#workflow, #customize, #composer) h2 {
   font-size: clamp(38px, 3.8vw, 56px);
 }
 .trail {
@@ -66,7 +66,7 @@ h1 {
   }
 }
 .toolbar,
-.trail :is(#workflow, #customize),
+.trail :is(#workflow, #customize, #composer),
 .trail footer,
 .trail .invite,
 .cards > .col-span-full {
@@ -81,7 +81,7 @@ h1 {
   padding: 14px 20px;
   margin-bottom: 20px;
 }
-.trail :is(#workflow, #customize) {
+.trail :is(#workflow, #customize, #composer) {
   margin-top: 42px;
   padding: clamp(22px, 3.2vw, 48px);
   scroll-margin-top: 18px;
@@ -151,7 +151,7 @@ main:not(.light) .stage.confirm {
     mask-image: linear-gradient(transparent, #000 13px);
     background-size: 740px auto;
   }
-  .trail :is(#workflow, #customize) {
+  .trail :is(#workflow, #customize, #composer) {
     padding: 22px 14px;
     margin-top: 24px;
   }
@@ -159,7 +159,7 @@ main:not(.light) .stage.confirm {
     padding: 18px;
     margin-top: 24px;
   }
-  .trail :is(#workflow, #customize) h2 {
+  .trail :is(#workflow, #customize, #composer) h2 {
     font-size: 36px;
   }
   .trail .toolbar {
@@ -191,4 +191,64 @@ main:not(.light) .stage.confirm {
   .launch button {
     padding-inline: 10px;
   }
+}
+
+#composer h2 { margin: 10px 0 24px; }
+.compose-demo {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 5%;
+  align-items: center;
+}
+.compose-demo p { color: var(--muted); line-height: 1.55; }
+.compose-demo a { margin: 14px 18px 0 0; color: var(--green); font-weight: 700; }
+.compose-demo code { display: block; margin-top: 12px; font: 14px var(--mono); }
+.compose-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.compose-tools button {
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.compose-tools button[aria-pressed=true] {
+  background: var(--on);
+  border-color: var(--green);
+  color: var(--green);
+}
+.compose-screen {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  padding: clamp(10px, 2vw, 22px);
+  border-radius: 14px;
+  background: #112432;
+  color: #ddf7ff;
+  font: clamp(12px, 1.15vw, 16px)/1.6 var(--mono);
+  min-height: 290px;
+}
+.compose-screen div { border: 1px solid #688196; border-radius: 8px; padding: 10px; }
+.compose-screen div:first-child { grid-row: span 2; border-color: #70edb1; }
+.compose-screen b { display: block; margin-bottom: 6px; color: #70edb1; }
+.compose-screen i { display: block; height: 10px; background: linear-gradient(to right,#70edb1 70%,#395064 70%); margin-bottom: 5px; }
+.compose-screen[data-wide=true] { grid-template-columns: 58fr 42fr; }
+.compose-screen[data-stack=true] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr 1fr; }
+.compose-screen[data-stack=true] div:first-child { grid-row: auto; }
+.compose-screen[data-stack=true][data-wide=true] { grid-template-rows: 1.6fr 1fr 1fr; }
+@media (prefers-reduced-motion: no-preference) {
+  .compose-screen { transition: grid-template-columns .25s, grid-template-rows .25s; }
+}
+@media (max-width: 1300px) {
+  header nav { margin-left: 18px; gap: 13px; }
+}
+@media (max-width: 850px) {
+  header nav a, header nav a:first-child { width: 25%; }
+  .compose-demo { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 480px) {
+  .compose-screen { font-size: 11px; padding: 7px; }
+  .compose-screen div { padding: 6px; overflow-wrap: anywhere; min-width: 0; }
+  .compose-tools button { font-size: 13px; padding-inline: 9px; }
+  header nav a, header nav a:first-child { font-size: 11px; }
 }

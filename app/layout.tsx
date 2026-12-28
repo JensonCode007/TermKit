@@ -8,7 +8,7 @@ import "./trail.css";
 
 export const metadata = {
   title: "TermKit | Terminal UI components",
-  description: "Explore and copy open-source Go components for Bubble Tea.",
+  description: "Explore editable Go components, compose Bubble Tea layouts and personalize your terminal with TermKit.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -12,6 +12,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	registry "termkit.local/gallery"
+	"termkit.local/gallery/internal/composer"
 	"termkit.local/gallery/internal/manifest"
 	"termkit.local/gallery/internal/personalize"
 	"termkit.local/gallery/internal/playground"
@@ -23,7 +24,7 @@ import (
 var version = "dev"
 var defaultRegistry string
 
-const usage = "termkit create ID | audit DIR | origin ID | validate [DIR] | configure [DIR] | live DIR --trust\ntermkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
+const usage = "termkit create ID | audit DIR | origin ID | validate [DIR] | configure [DIR] | live DIR --trust\ntermkit [browse] | compose [design.json] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
 const deps = "go get charm.land/bubbletea/v2@v2.4.1 charm.land/lipgloss/v2@v2.1.1"
 const config = "{\"schemaVersion\":1,\"directory\":\"ui\"}\n"
 
@@ -53,6 +54,20 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "compose":
+		if len(args) > 2 {
+			return errors.New("usage: termkit compose [design.json]")
+		}
+		app := composer.New()
+		if len(args) == 2 {
+			loaded, err := composer.Open(args[1])
+			if err != nil {
+				return err
+			}
+			app = loaded
+		}
+		_, err := tea.NewProgram(app).Run()
+		return err
 	case "audit":
 		if len(args) != 2 {
 			return errors.New("usage: termkit audit DIR")

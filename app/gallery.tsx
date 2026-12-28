@@ -1,7 +1,7 @@
 "use client";
 import Stack from "./stack";
 import Downloads, { repo } from "./downloads";
-import { Sketch, Walkthrough, Personalize } from "./studio";
+import { Sketch, Walkthrough, Personalize, Composer } from "./studio";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -338,6 +338,7 @@ export default function Gallery({ items }: { items: Item[] }) {
           <nav>
             <a href="#components">Components</a>
             <a href="#workflow">How it works</a>
+            <a href="#composer">Composer</a>
             <a href="#customize">Customize</a>
             <button onClick={() => open("Docs")}>Docs</button>
             <button onClick={() => open("Contribute")}>
@@ -489,6 +490,7 @@ export default function Gallery({ items }: { items: Item[] }) {
             </div>
           </section>
           <Walkthrough />
+          <Composer />
           <Personalize download={() => open("Downloads")} />
           <footer>
             <span>TermKit · MIT</span>

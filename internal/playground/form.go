@@ -72,7 +72,10 @@ func (m Model) settings() any {
 
 func (m Model) component() tea.Model {
 	f := m.fields
-	color := colors[f[len(f)-1].value].value
+	return m.componentWithColor(colors[f[len(f)-1].value].value)
+}
+func (m Model) componentWithColor(color string) tea.Model {
+	f := m.fields
 	switch m.id {
 	case "progress":
 		p := progress.New()

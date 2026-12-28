@@ -377,3 +377,39 @@ export function Walkthrough() {
     </section>
   );
 }
+
+export function Composer() {
+  const [wide, setWide] = useState(false);
+  const [stack, setStack] = useState(false);
+  const [swap, setSwap] = useState(false);
+  const actions = [
+    { name: "Resize", active: wide, toggle: setWide },
+    { name: "Stack", active: stack, toggle: setStack },
+    { name: "Swap panels", active: swap, toggle: setSwap },
+  ];
+  return (
+    <section id="composer">
+      <span className="eyebrow">PHASE 1 · VISUAL COMPOSER</span>
+      <h2>Build a terminal layout</h2>
+      <div className="compose-demo">
+        <div>
+          <p>Try the layout controls in this browser demo. In the terminal, drag borders, edit each component and save your design or export a runnable Go project.</p>
+          <div className="compose-tools">
+            {actions.map(({ name, active, toggle }) => (
+              <button key={name} aria-pressed={active} onClick={() => toggle(!active)}>{name}</button>
+            ))}
+          </div>
+          <p>Run from the repository root with Go 1.27.5 or later. The v0.5.0 download predates the composer.</p>
+          <code>go run ./cmd/termkit compose</code>
+          <a href="https://github.com/JensonCode007/TermKit/blob/main/docs/compose.md">Composer guide <ArrowRight /></a>
+          <a href="https://github.com/JensonCode007/TermKit#phase-2-roadmap">Phase 2 roadmap <ArrowRight /></a>
+        </div>
+        <div className="compose-screen" data-stack={stack} data-wide={wide}>
+          <div><b>› Spinner</b><span>⠋ Installing…</span></div>
+          <div style={{order: swap ? 2 : 1}}><b>Progress</b><i />70%</div>
+          <div style={{order: swap ? 1 : 2}}><b>Status</b>API · Online<br />Worker · Online</div>
+        </div>
+      </div>
+    </section>
+  );
+}

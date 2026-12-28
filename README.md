@@ -1,6 +1,42 @@
 # TermKit
 
-Install editable Go packages into your own Bubble Tea v2 app. The local CLI embeds reviewed source and previews the actual components. Your application depends on Bubble Tea and Lip Gloss, with no TermKit runtime.
+Build terminal interfaces with editable Go components, design a shell prompt, or assemble a working Bubble Tea application in the terminal. Exported apps use Bubble Tea and Lip Gloss without a TermKit runtime.
+
+[Component gallery](https://termkit-five.vercel.app/) · [Install TermKit](docs/install.md) · [Composer guide](docs/compose.md)
+
+## Phase 1 · Visual composer
+
+The composer is available on `main`. The v0.5.0 downloads cover component editing and terminal personalization. To try the composer, install Go 1.27.5 or later and run these commands in a new directory.
+
+```sh
+git clone https://github.com/JensonCode007/TermKit.git
+cd TermKit
+go run ./cmd/termkit compose
+```
+
+Press **H** then **2** to place progress beside the spinner. Press **V** then **5** to add status below progress. Drag a divider to resize, drag one panel onto another to swap them, or double-click to edit properties. Keyboard controls are available throughout.
+
+| From the canvas | Action |
+| --- | --- |
+| Tab, then P | Focus a panel and edit its properties |
+| Enter, then Esc | Try the components and return to editing |
+| Ctrl+D | Save a JSON snapshot. Reopen it with `go run ./cmd/termkit compose design.json` |
+| Ctrl+S | Export a standalone Go project. In the generated directory, run `go run .` |
+
+Each of the five built-in components can appear once. Preview interactions are temporary. You supply the application logic in the exported project.
+
+## Phase 2 roadmap
+
+| Feature | Priority |
+| --- | --- |
+| Starter application templates | High |
+| Component event connections | High |
+| Advanced Go application export | High |
+| Multiple instances of the same component | High |
+| Community components inside the composer | High |
+| Undo and redo | Medium |
+| Additional layout and styling controls | Medium |
+| Larger component library | High |
 
 ## Choose your workflow
 

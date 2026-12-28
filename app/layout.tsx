@@ -2,6 +2,7 @@ import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "./style.css";
 import "./valley.css";
+import "./studio.css";
 
 export const metadata = {
   title: "TermKit | Terminal UI components",

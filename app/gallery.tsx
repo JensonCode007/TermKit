@@ -1,5 +1,6 @@
 "use client";
 import Stack from "./stack";
+import { Sketch, Walkthrough } from "./studio";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -301,6 +302,7 @@ export default function Gallery({ items }: { items: Item[] }) {
           </a>
           <nav>
             <a href="#components">Components</a>
+            <a href="#workflow">How it works</a>
             <button onClick={() => open("Docs")}>Docs</button>
             <button onClick={() => open("Contribute")}>
               Contribute <ArrowUpRight />
@@ -343,6 +345,12 @@ export default function Gallery({ items }: { items: Item[] }) {
         <section className="hero">
           <div className="vista" aria-hidden="true">
             <div className="scenery">
+              <span className="night-sky" />
+              <span className="meadow">
+                <i />
+                <i />
+                <i />
+              </span>
               <span className="flock">
                 <i />
                 <i />
@@ -372,6 +380,9 @@ export default function Gallery({ items }: { items: Item[] }) {
             <button className="secondary" onClick={() => open("Docs")}>
               <BookOpen /> Get started
             </button>
+            <a className="tour-link" href="#workflow">
+              How it works
+            </a>
           </div>
         </section>
         <section id="components">
@@ -433,6 +444,7 @@ export default function Gallery({ items }: { items: Item[] }) {
                 </button>
               </div>
             )}
+            {filter === "All" && !query && <Sketch />}
             {filter === "All" && !query && (
               <button className="invite" onClick={() => open("Contribute")}>
                 <Users />
@@ -442,6 +454,7 @@ export default function Gallery({ items }: { items: Item[] }) {
             )}
           </div>
         </section>
+        <Walkthrough />
         <footer>
           TermKit <span>Go snapshots · Open a component for details</span>
         </footer>

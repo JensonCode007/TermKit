@@ -78,9 +78,6 @@ header {
     transparent 62%
   );
 }
-main:not(.light) .scenery {
-  filter: brightness(0.56) hue-rotate(30deg) saturate(0.86);
-}
 .eyebrow {
   font-weight: 650;
 }

@@ -1,0 +1,15 @@
+[
+  "greeting   Local Go preview\n\n› Message                             ‹ Hello▏ ›\n\nLive preview\nHello",
+  "greeting   Local Go preview\n\n› Message                            ‹ Hello,▏ ›\n\nLive preview\nHello,",
+  "greeting   Local Go preview\n\n› Message                           ‹ Hello, ▏ ›\n\nLive preview\nHello,",
+  "greeting   Local Go preview\n\n› Message                          ‹ Hello, T▏ ›\n\nLive preview\nHello, T",
+  "greeting   Local Go preview\n\n› Message                         ‹ Hello, Te▏ ›\n\nLive preview\nHello, Te",
+  "greeting   Local Go preview\n\n› Message                        ‹ Hello, Ter▏ ›\n\nLive preview\nHello, Ter",
+  "greeting   Local Go preview\n\n› Message                       ‹ Hello, Term▏ ›\n\nLive preview\nHello, Term",
+  "greeting   Local Go preview\n\n› Message                      ‹ Hello, TermK▏ ›\n\nLive preview\nHello, TermK",
+  "greeting   Local Go preview\n\n› Message                     ‹ Hello, TermKi▏ ›\n\nLive preview\nHello, TermKi",
+  "greeting   Local Go preview\n\n› Message                    ‹ Hello, TermKit▏ ›\n\nLive preview\nHello, TermKit",
+  "greeting   Local Go preview\n\n› Message                   ‹ Hello, TermKit!▏ ›\n\nLive preview\nHello, TermKit!",
+  "Export Go source\nui/greeting▏/component.go\n\nLive preview\nHello, TermKit!\n\n\nEnter Save   Ctrl+U Clear folder   Esc Back",
+  "greeting   Local Go preview\n\n› Message                   ‹ Hello, TermKit!▏ ›\n\nLive preview\nHello, TermKit!\n\nCreated ui\\greeting\\component.go"
+]

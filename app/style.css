@@ -1,7 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../app";
 body {
-  font-family: "Geist Variable", sans-serif;
+  font-family: "DM Sans Variable", sans-serif;
   background: #090b0c;
 }
 main {

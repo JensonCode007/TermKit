@@ -1,0 +1,194 @@
+main {
+  --surface: color-mix(in srgb, var(--card) 94%, transparent);
+  --pixel: "Jersey 10", monospace;
+}
+.brand,
+h1,
+.toolbar h2,
+:is(#workflow, #customize) h2,
+.inside h2 {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.95;
+}
+.brand {
+  font-size: 32px;
+}
+h1 {
+  font-size: clamp(56px, 5.65vw, 92px);
+  line-height: 0.88;
+}
+.toolbar h2,
+.inside h2 {
+  font-size: 40px;
+}
+:is(#workflow, #customize) h2 {
+  font-size: clamp(38px, 3.8vw, 56px);
+}
+.trail {
+  position: relative;
+  isolation: isolate;
+  padding: 36px 0 44px;
+}
+.trail::before,
+.trail::after {
+  content: "";
+  position: absolute;
+  inset: -34px calc(50% - 50vw) 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  z-index: -1;
+  background: top center / max(100%, 950px) auto repeat-y;
+  mask-image: linear-gradient(transparent, #000 34px);
+}
+.trail::before {
+  background-image: url(/trail.png);
+}
+.trail::after {
+  background-image: url(/trail-night.png);
+}
+.light .trail::after {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail::after {
+    transition: opacity 0.46s;
+  }
+}
+
+#components {
+  scroll-margin-top: 20px;
+}
+@media (min-width: 761px) {
+  .vista:after {
+    mask-image: linear-gradient(#000 calc(100% - 68px), transparent);
+  }
+}
+.toolbar,
+.trail :is(#workflow, #customize),
+.trail footer,
+.trail .invite,
+.cards > .col-span-full {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 4px 0 #0e25341c,
+    0 9px 20px #162d3512;
+  border-radius: 14px;
+}
+.trail .toolbar {
+  padding: 14px 20px;
+  margin-bottom: 20px;
+}
+.trail :is(#workflow, #customize) {
+  margin-top: 42px;
+  padding: clamp(22px, 3.2vw, 48px);
+  scroll-margin-top: 18px;
+}
+.trail footer {
+  padding: 18px 25px;
+  margin-top: 38px;
+}
+.trail .invite:hover {
+  border-color: var(--green);
+}
+.trail article {
+  background: var(--surface);
+  box-shadow: 0 4px 0 #0e25341c;
+}
+main:not(.light) .stage {
+  background: #244550;
+}
+main:not(.light) .stage.progress {
+  background: #3b3c61;
+  --green: #c0afff;
+}
+main:not(.light) .stage.select {
+  background: #58404a;
+  --green: #ffbc95;
+}
+main:not(.light) .stage.input {
+  background: #274566;
+}
+main:not(.light) .stage.status {
+  background: #274c43;
+}
+main:not(.light) .stage.confirm {
+  background: #493951;
+}
+.trail .cards > .col-span-full {
+  padding: 22px;
+}
+@media (max-width: 1100px) {
+  h1 {
+    font-size: 5.7vw;
+  }
+  .brand {
+    font-size: 29px;
+  }
+}
+@media (max-width: 850px) {
+  .toolbar h2,
+  .inside h2 {
+    font-size: 35px;
+  }
+  .trail .toolbar {
+    padding: 14px;
+  }
+}
+@media (max-width: 760px) {
+  h1 {
+    font-size: clamp(39px, 11.2vw, 64px);
+  }
+
+  .trail {
+    padding: 23px 0;
+  }
+  .trail::before,
+  .trail::after {
+    inset-block-start: -13px;
+    mask-image: linear-gradient(transparent, #000 13px);
+    background-size: 740px auto;
+  }
+  .trail :is(#workflow, #customize) {
+    padding: 22px 14px;
+    margin-top: 24px;
+  }
+  .trail footer {
+    padding: 18px;
+    margin-top: 24px;
+  }
+  .trail :is(#workflow, #customize) h2 {
+    font-size: 36px;
+  }
+  .trail .toolbar {
+    gap: 9px;
+    margin-bottom: 15px;
+  }
+  .trail .filters button {
+    padding: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .brand {
+    font-size: 26px;
+  }
+  .trail .toolbar {
+    padding: 10px;
+  }
+  .trail .filters button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  .toolbar h2 {
+    font-size: 30px;
+  }
+  .screen pre,
+  .designer pre {
+    font-size: min(3.25cqw, 13px);
+  }
+  .launch button {
+    padding-inline: 10px;
+  }
+}

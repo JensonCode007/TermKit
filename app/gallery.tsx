@@ -418,85 +418,87 @@ export default function Gallery({ items }: { items: Item[] }) {
             </button>
           </div>
         </section>
-        <section id="components">
-          <div className="toolbar">
-            <h2>
-              Components <sup>{String(shown.length).padStart(2, "0")}</sup>
-            </h2>
-            <div className="filters">
-              {["All", ...new Set(items.map((i) => i.category))].map((f) => (
+        <div className="trail">
+          <section id="components">
+            <div className="toolbar">
+              <h2>
+                Components <sup>{String(shown.length).padStart(2, "0")}</sup>
+              </h2>
+              <div className="filters">
+                {["All", ...new Set(items.map((i) => i.category))].map((f) => (
+                  <button
+                    key={f}
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <div className="views">
                 <button
-                  key={f}
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
+                  aria-label="Grid view"
+                  aria-pressed={!list}
+                  onClick={() => setList(false)}
                 >
-                  {f}
+                  <LayoutGrid />
                 </button>
-              ))}
-            </div>
-            <div className="views">
-              <button
-                aria-label="Grid view"
-                aria-pressed={!list}
-                onClick={() => setList(false)}
-              >
-                <LayoutGrid />
-              </button>
-              <button
-                aria-label="List view"
-                aria-pressed={list}
-                onClick={() => setList(true)}
-              >
-                <List />
-              </button>
-            </div>
-          </div>
-          <div className={list ? "cards rows" : "cards"}>
-            {shown.map((i) => (
-              <article key={i.slug} data-kind={i.slug}>
-                <button className="card" onClick={() => open(i)}>
-                  <Preview item={i} />
-                  <div className="caption">
-                    <h3>{i.name}</h3>
-                    <p>{i.description}</p>
-                  </div>
-                </button>
-                <Clipboard value={i.source} />
-              </article>
-            ))}
-            {!shown.length && (
-              <div className="col-span-full py-10">
-                No matching components.{" "}
                 <button
-                  onClick={() => {
-                    setQuery("");
-                    setFilter("All");
-                  }}
+                  aria-label="List view"
+                  aria-pressed={list}
+                  onClick={() => setList(true)}
                 >
-                  Clear filters
+                  <List />
                 </button>
               </div>
-            )}
-            {filter === "All" && !query && <Sketch />}
-            {filter === "All" && !query && (
-              <button className="invite" onClick={() => open("Contribute")}>
-                <Users />
-                <h3>Contribute a component</h3>Read the guidelines{" "}
-                <ArrowUpRight />
-              </button>
-            )}
-          </div>
-        </section>
-        <Walkthrough />
-        <Personalize download={() => open("Downloads")} />
-        <footer>
-          <span>TermKit · MIT</span>
-          <div className="resource-links">
-            <button onClick={() => open("Downloads")}>Download</button>
-            <a href={repo}>GitHub</a>
-            <a href={repo + "/issues/new/choose"}>Report an issue</a>
-          </div>
-        </footer>
+            </div>
+            <div className={list ? "cards rows" : "cards"}>
+              {shown.map((i) => (
+                <article key={i.slug} data-kind={i.slug}>
+                  <button className="card" onClick={() => open(i)}>
+                    <Preview item={i} />
+                    <div className="caption">
+                      <h3>{i.name}</h3>
+                      <p>{i.description}</p>
+                    </div>
+                  </button>
+                  <Clipboard value={i.source} />
+                </article>
+              ))}
+              {!shown.length && (
+                <div className="col-span-full py-10">
+                  No matching components.{" "}
+                  <button
+                    onClick={() => {
+                      setQuery("");
+                      setFilter("All");
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
+              {filter === "All" && !query && <Sketch />}
+              {filter === "All" && !query && (
+                <button className="invite" onClick={() => open("Contribute")}>
+                  <Users />
+                  <h3>Contribute a component</h3>Read the guidelines{" "}
+                  <ArrowUpRight />
+                </button>
+              )}
+            </div>
+          </section>
+          <Walkthrough />
+          <Personalize download={() => open("Downloads")} />
+          <footer>
+            <span>TermKit · MIT</span>
+            <div className="resource-links">
+              <button onClick={() => open("Downloads")}>Download</button>
+              <a href={repo}>GitHub</a>
+              <a href={repo + "/issues/new/choose"}>Report an issue</a>
+            </div>
+          </footer>
+        </div>
       </div>
       <dialog
         ref={modal}

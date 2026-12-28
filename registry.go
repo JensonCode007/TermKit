@@ -17,6 +17,14 @@ import (
 //go:embed components/*/component.go components/*/component.json
 var files embed.FS
 
+func SpinnerManifest() []byte {
+	data, err := files.ReadFile("components/spinner/component.json")
+	if err != nil {
+		panic(err)
+	}
+	return data
+}
+
 var Models = map[string]tea.Model{
 	"spinner": spinner.New(), "progress": progress.New(), "select": selectmenu.New(),
 	"input": input.New(), "status": status.New(),

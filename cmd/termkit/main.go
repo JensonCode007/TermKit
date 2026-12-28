@@ -12,6 +12,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	registry "termkit.local/gallery"
+	"termkit.local/gallery/internal/manifest"
 	"termkit.local/gallery/internal/personalize"
 	"termkit.local/gallery/internal/playground"
 	"termkit.local/gallery/internal/remote"
@@ -21,7 +22,7 @@ import (
 var version = "dev"
 var defaultRegistry string
 
-const usage = "termkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
+const usage = "termkit create ID | validate [DIR] | configure [DIR]\ntermkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
 const deps = "go get charm.land/bubbletea/v2@v2.4.1 charm.land/lipgloss/v2@v2.1.1"
 const config = "{\"schemaVersion\":1,\"directory\":\"ui\"}\n"
 
@@ -51,6 +52,33 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "create":
+		if len(args) != 2 {
+			return errors.New("usage: termkit create ID")
+		}
+		if err := manifest.Create(args[1]); err != nil {
+			return err
+		}
+		fmt.Println("Created", args[1])
+		return nil
+	case "validate", "configure":
+		if len(args) > 2 {
+			return errors.New("expected one component directory")
+		}
+		dir := "."
+		if len(args) == 2 {
+			dir = args[1]
+		}
+		spec, err := manifest.Read(dir)
+		if err != nil {
+			return err
+		}
+		if args[0] == "validate" {
+			fmt.Println("Valid component structure:", spec.Slug)
+			return nil
+		}
+		_, err = tea.NewProgram(playground.Configure(spec)).Run()
+		return err
 	case "apply", "restore", "reset", "uninstall":
 		message, err := personalize.Manage(args)
 		if message != "" {

@@ -5,5 +5,12 @@
   "description": "Show that a task is running.",
   "keys": "Watch the dots cycle. Press Esc to quit.",
   "author": "TermKit",
-  "version": "0.1.0"
+  "version": "0.2.0",
+  "schemaVersion": 2,
+  "properties": [
+    {"id":"message","type":"text","label":"Message","default":"Installing TermKit...","limit":64},
+    {"id":"style","type":"select","label":"Style","default":"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏","options":[{"label":"Braille","value":"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"},{"label":"Orbit","value":"◐◓◑◒"},{"label":"Arrows","value":"↑→↓←"},{"label":"Pulse","value":"·∙•●•∙"},{"label":"Bars","value":"▁▂▃▄▅▆▇█▇▆▅▄▃▂"},{"label":"Classic","value":"|/-\\"}]},
+    {"id":"color","type":"color","label":"Color","default":"#6EE7AB","options":[{"label":"Mint","value":"#6EE7AB"},{"label":"Cyan","value":"#62D8FF"},{"label":"Violet","value":"#AF93FF"},{"label":"Rose","value":"#FF82AB"},{"label":"Amber","value":"#FFBE62"},{"label":"Lime","value":"#B5EB72"},{"label":"White","value":"#F6F7FF"}]},
+    {"id":"speed","type":"number","label":"Delay","default":90,"min":40,"max":300,"step":10}
+  ]
 }

@@ -1,5 +1,7 @@
 # Adding a component
 
+For a new configurable component, start with the [contributor tools and manifest guide](docs/contributor-sdk.md). The source-only workflow below remains available.
+
 ## Share a source package
 
 Copy `community/confirm` to `community/<id>`. Keep the folder name and manifest slug identical. Set version, name, category, description, author and keys. Use a lowercase ASCII letter followed by lowercase letters, digits or hyphens, up to 48 characters. Choose a unique ID that is a valid folder name on Windows.

@@ -16,8 +16,6 @@ import (
 	"termkit.local/gallery/internal/remote"
 )
 
-const sample = "Installing TermKit..."
-
 const (
 	messageField = iota
 	styleField
@@ -29,9 +27,6 @@ const (
 
 type choice struct{ name, value string }
 
-var animations = []choice{
-	{"Braille", spinner.New().Frames}, {"Orbit", "◐◓◑◒"}, {"Arrows", "↑→↓←"}, {"Pulse", "·∙•●•∙"}, {"Bars", "▁▂▃▄▅▆▇█▇▆▅▄▃▂"}, {"Classic", "|/-\\"},
-}
 var colors = []choice{
 	{"Mint", spinner.New().Color}, {"Cyan", "#62D8FF"}, {"Violet", "#AF93FF"}, {"Rose", "#FF82AB"}, {"Amber", "#FFBE62"}, {"Lime", "#B5EB72"}, {"White", "#F6F7FF"},
 }
@@ -52,7 +47,9 @@ type Model struct {
 }
 
 func New() Model {
-	return Model{id: "spinner", title: "Spinner", field: input.Input{Limit: 64}, preview: spinner.NewWithMessage(sample), width: 64, height: 24, folder: input.Input{Text: "spinner", Limit: 32}}
+	style, color := spinnerFields[styleField].value, spinnerFields[colorField].value
+	preview := spinner.NewWithConfig(spinner.Config{Message: sample, Color: spinnerColors[color].value, Frames: animations[style].value, Speed: time.Duration(spinnerFields[speedField].value) * time.Millisecond})
+	return Model{id: "spinner", title: "Spinner", style: style, color: color, field: input.Input{Limit: spinnerFields[messageField].entry.Limit}, preview: preview, width: 64, height: 24, folder: input.Input{Text: "spinner", Limit: 32}}
 }
 
 func (m Model) Init() tea.Cmd {
@@ -152,10 +149,11 @@ func (m *Model) adjust(delta int) {
 		m.preview.Frames = animations[m.style].value
 		m.preview.Frame = 0
 	case colorField:
-		m.color = (m.color + len(colors) + delta) % len(colors)
-		m.preview.Color = colors[m.color].value
+		m.color = (m.color + len(spinnerColors) + delta) % len(spinnerColors)
+		m.preview.Color = spinnerColors[m.color].value
 	case speedField:
-		m.preview.Speed = max(40*time.Millisecond, min(300*time.Millisecond, m.preview.Speed+time.Duration(delta)*10*time.Millisecond))
+		f := spinnerFields[speedField]
+		m.preview.Speed = time.Duration(max(f.low, min(f.high, int(m.preview.Speed.Milliseconds())+delta*f.step))) * time.Millisecond
 	}
 }
 
@@ -242,9 +240,9 @@ func (m Model) View() tea.View {
 	}
 	title := row(key.Render("TermKit"), label.Render("Spinner Playground"), inner)
 	count := fmt.Sprintf("%d/%d", utf8.RuneCountInString(m.field.Text), m.field.Limit)
-	heading := muted.Render("Message")
+	heading := muted.Render(spinnerFields[messageField].name)
 	if editing {
-		heading = label.Foreground(cyan).Render("Message")
+		heading = label.Foreground(cyan).Render(spinnerFields[messageField].name)
 	}
 	field := text
 	if full {
@@ -255,21 +253,22 @@ func (m Model) View() tea.View {
 		field = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(border).Padding(0, 1).Width(inner).Render(text)
 	}
 	style := animations[m.style]
-	color := colors[m.color]
+	color := spinnerColors[m.color]
 	swatch := accent.Render("■ " + color.name)
 	if inner >= 36 {
 		swatch += " " + muted.Render(color.value)
 	}
 	speed := fmt.Sprintf("%d ms", m.preview.Speed.Milliseconds())
 	if inner >= 36 {
-		steps := int((m.preview.Speed.Milliseconds() - 40) * 12 / 260)
+		f := spinnerFields[speedField]
+		steps := (int(m.preview.Speed.Milliseconds()) - f.low) * 12 / (f.high - f.low)
 		speed = key.Render(strings.Repeat("━", steps)+"◆") + muted.Render(strings.Repeat("─", 12-steps)) + "  " + speed
 	}
 	symbols := []rune(style.value)
 	settings := []string{
-		m.setting(styleField, "Style", style.name+"  "+string(symbols[:min(3, len(symbols))]), inner),
-		m.setting(colorField, "Color", swatch, inner),
-		m.setting(speedField, "Delay", speed, inner),
+		m.setting(styleField, spinnerFields[styleField].name, style.name+"  "+string(symbols[:min(3, len(symbols))]), inner),
+		m.setting(colorField, spinnerFields[colorField].name, swatch, inner),
+		m.setting(speedField, spinnerFields[speedField].name, speed, inner),
 	}
 	save := key.Render("Ctrl+S") + " Export Go"
 	if m.focus == exportField {

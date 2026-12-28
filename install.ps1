@@ -7,7 +7,7 @@ if (!(Test-Path -LiteralPath $go)) { $go = (Get-Command go.exe).Source }
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
 Push-Location $PSScriptRoot
 try {
-    & $go build -o $exe ./cmd/termkit
+    & $go build -ldflags "-X 'main.localGo=$go'" -o $exe ./cmd/termkit
     if ($LASTEXITCODE) { throw 'TermKit build failed.' }
 } finally { Pop-Location }
 

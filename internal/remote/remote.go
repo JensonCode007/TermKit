@@ -8,8 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"io"
 	"net/http"
 	"net/url"
@@ -17,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"termkit.local/gallery/internal/policy"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -25,9 +24,32 @@ import (
 const MaxSize = 8 << 20
 
 type Item struct {
-	ID                                                                    string `json:"slug"`
+	Origin                                                                *Origin `json:"origin,omitempty"`
+	ID                                                                    string  `json:"slug"`
 	Name, Description, Category, Author, Version, Package, SHA256, Source string
 }
+type Origin struct {
+	Repository, Commit, Path, Login string
+	UserID                          int64
+}
+
+var repository = regexp.MustCompile("^[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+$")
+var commitID = regexp.MustCompile("^[a-f0-9]{40}$")
+var account = regexp.MustCompile("^[a-zA-Z0-9-]+(\\[bot\\])?$")
+
+func (o Origin) valid(id string) bool {
+	return repository.MatchString(o.Repository) && !strings.Contains(o.Repository, "/..") && !strings.HasSuffix(o.Repository, "/.") && commitID.MatchString(o.Commit) &&
+		(o.Path == "components/"+id+"/component.go" || o.Path == "community/"+id+"/component.go") &&
+		((o.Login == "" && o.UserID == 0) || (account.MatchString(o.Login) && o.UserID > 0))
+}
+func (o Origin) String() string {
+	s := "https://github.com/" + o.Repository + "/blob/" + o.Commit + "/" + o.Path
+	if o.Login != "" {
+		s += fmt.Sprintf("\nCommit account @%s (GitHub ID %d)", o.Login, o.UserID)
+	}
+	return s
+}
+
 type Index struct {
 	Schema    int
 	Framework string
@@ -63,8 +85,14 @@ func Parse(data []byte) (Index, error) {
 		if len(i.Source) > 256<<10 || Hash([]byte(i.Source)) != i.SHA256 {
 			return Index{}, fmt.Errorf("source size or checksum mismatch for %s", i.ID)
 		}
-		f, err := parser.ParseFile(token.NewFileSet(), "component.go", i.Source, parser.SkipObjectResolution)
-		if err != nil || f.Name.Name != i.Package || i.Package == "main" || strings.Contains(i.Source, "//go:") {
+		if i.Origin != nil && !i.Origin.valid(i.ID) {
+			return Index{}, fmt.Errorf("invalid origin for %s", i.ID)
+		}
+		pkg, err := policy.Source([]byte(i.Source), false)
+		if err != nil {
+			return Index{}, fmt.Errorf("source policy for %s: %w", i.ID, err)
+		}
+		if pkg != i.Package {
 			return Index{}, fmt.Errorf("unsupported source for %s", i.ID)
 		}
 	}

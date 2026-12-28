@@ -41,12 +41,18 @@ func controls(spec manifest.Manifest) []setting {
 type configuration struct {
 	editor Model
 	spec   manifest.Manifest
+	live   *liveState
 }
 
 func Configure(spec manifest.Manifest) tea.Model {
-	return configuration{Model{fields: controls(spec), width: 70, height: 24}, spec}
+	return configuration{editor: Model{fields: controls(spec), width: 70, height: 24}, spec: spec}
 }
-func (c configuration) Init() tea.Cmd { return nil }
+func (c configuration) Init() tea.Cmd {
+	if c.live != nil {
+		return c.live.wrap(c.live.model.Init())
+	}
+	return nil
+}
 func (c configuration) values() map[string]any {
 	values := map[string]any{}
 	for i, p := range c.spec.Properties {
@@ -65,6 +71,12 @@ func (c configuration) values() map[string]any {
 	return values
 }
 func (c configuration) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if c.live != nil {
+		return c.updateLive(msg)
+	}
+	return c.editControls(msg)
+}
+func (c configuration) editControls(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m := &c.editor
 	switch e := msg.(type) {
 	case tea.WindowSizeMsg:
@@ -98,6 +110,10 @@ func (c configuration) View() tea.View {
 	lines := []string{key.Render(c.spec.Name) + "   Form preview", ""}
 	values := c.values()
 	count := max(1, h-7)
+	if c.live != nil {
+		lines[0] = key.Render(c.spec.Name) + "   Local Go preview"
+		count = max(1, h-9)
+	}
 	first := max(0, m.focus-count+1)
 	for i := first; i < min(len(m.fields), first+count); i++ {
 		f, p := m.fields[i], c.spec.Properties[i]
@@ -117,6 +133,9 @@ func (c configuration) View() tea.View {
 			value = lipgloss.NewStyle().Foreground(lipgloss.Color(hex)).Render("■ " + value + " " + hex)
 		}
 		lines = append(lines, m.setting(i, f.name, tail(value, max(1, w-lipgloss.Width(f.name)-8)), w))
+	}
+	if c.live != nil {
+		return c.liveView(lines, w, h, frame)
 	}
 	b, _ := json.Marshal(values)
 	lines = append(lines, "", label.Foreground(mint).Render("Configuration"), string(b), "", "Tab Move   ← → Adjust   Ctrl+U Clear   Esc Exit")

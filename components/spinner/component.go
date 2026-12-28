@@ -12,7 +12,7 @@ type Config struct {
 	Message string
 	Speed   time.Duration
 	Color   string
-	Frames  string
+	Frames  string `json:"style"`
 }
 
 // The playground writes your choices here when you export.

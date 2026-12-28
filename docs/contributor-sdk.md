@@ -33,6 +33,29 @@ Schema version 2 accepts 1 to 32 properties. Use unique lower camel case IDs. Te
 
 ## Connect the Go model
 
-The generated model implements Bubble Tea v2. Keep `New()` for defaults and accept your configuration in `NewWithConfig`. Add fields and behavior in Go to match any new JSON properties. Test them directly. The form displays JSON values and never compiles or runs contributor code. Only built-in editors such as [spinner](../components/spinner/component.json) have a live Go binding today. Try `termkit customize spinner` to see it animate and export source.
+The generated model implements Bubble Tea v2. Keep `New()` for defaults and implement `NewWithConfig(c Config)` returning the same model type. Keep initialization in `NewWithConfig` because export replaces the body of `New()`. Add exported fields to the Go struct for every property you add to the manifest.
+
+| Manifest property | Config field type |
+| --- | --- |
+| text, select, color | `string` holding the chosen value |
+| boolean | `bool` |
+| number | `int` or `time.Duration` in milliseconds |
+
+IDs match field names without regard to case. A JSON tag can rename a field. The [spinner](../components/spinner/component.go) maps its `style` property to `Frames` with a JSON tag. Fields without a property receive their Go zero value.
+
+## Run a trusted local component
+
+`termkit configure DIR` previews the form without running the component. **Review the Go source before using live mode.** The compiled program runs with your user account's permissions and can access files, environment variables and the network. The temporary build directory provides no sandbox.
+
+From the repository root, try the spinner or a freshly generated widget.
+
+```sh
+termkit live components/spinner --trust
+termkit live community/my-widget --trust
+```
+
+Live mode needs Go 1.27.5 or later. It builds a single local `component.go` with TermKit's pinned dependencies and cgo disabled. The first build may download dependencies. The component's own module, other Go files and test files are excluded from the build. Restart the command after editing Go or JSON files.
+
+Use Tab to move and the arrow keys to change a choice. Editing a value creates a fresh model without recompiling. Press **F2** to send keys to the component and **Esc** to return to editing. Press **Ctrl+S** and then **Enter** to save editable Go source under `ui/<folder>/component.go` in your working directory. Export saves the configuration, excluding transient state such as the current animation frame. Choose another folder to keep multiple variants.
 
 Validation checks v2 metadata, controls, Go syntax, package names and basic constructor and test structure. It cannot establish behavior or safety. Review code before running tests. Existing source-only manifests still work in the registry. Follow the [submission checklist](../CONTRIBUTING.md) for the browser preview and review process.

@@ -2,6 +2,8 @@
 
 For a new configurable component, start with the [contributor tools and manifest guide](docs/contributor-sdk.md). The source-only workflow below remains available.
 
+Run `termkit audit community/<id>` before executing local code. Run `go run ./cmd/audit` from the repository root to check every submission. The scanner parses the component and its test without importing either. It checks file types, package startup hooks, compiler directives, hidden control characters and import restrictions. See [the import list](internal/policy/source.go). Submit only `component.json`, `component.go`, `component_test.go` and optional `README.md` and `LICENSE`. A passing scan still requires human review, especially of test behavior, dependencies, workflow changes and permissions.
+
 ## Share a source package
 
 Copy `community/confirm` to `community/<id>`. Keep the folder name and manifest slug identical. Set version, name, category, description, author and keys. Use a lowercase ASCII letter followed by lowercase letters, digits or hyphens, up to 48 characters. Choose a unique ID that is a valid folder name on Windows.

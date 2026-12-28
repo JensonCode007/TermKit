@@ -15,6 +15,7 @@ import (
 	"termkit.local/gallery/internal/manifest"
 	"termkit.local/gallery/internal/personalize"
 	"termkit.local/gallery/internal/playground"
+	"termkit.local/gallery/internal/policy"
 	"termkit.local/gallery/internal/remote"
 	"termkit.local/gallery/internal/source"
 )
@@ -22,7 +23,7 @@ import (
 var version = "dev"
 var defaultRegistry string
 
-const usage = "termkit create ID | validate [DIR] | configure [DIR]\ntermkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
+const usage = "termkit create ID | audit DIR | origin ID | validate [DIR] | configure [DIR] | live DIR --trust\ntermkit [browse] | personalize | shell | list [--remote] | init | preview ID | customize [ID] | add ID [--remote] [--dry-run]\ntermkit sync [URL] [--sha256 DIGEST] | registry | version\ntermkit apply [prompt|theme] | restore [prompt|theme|all] | reset | uninstall (integrations only)"
 const deps = "go get charm.land/bubbletea/v2@v2.4.1 charm.land/lipgloss/v2@v2.1.1"
 const config = "{\"schemaVersion\":1,\"directory\":\"ui\"}\n"
 
@@ -52,6 +53,36 @@ func run(args []string) error {
 		return nil
 	}
 	switch args[0] {
+	case "audit":
+		if len(args) != 2 {
+			return errors.New("usage: termkit audit DIR")
+		}
+		if err := policy.Directory(args[1]); err != nil {
+			return err
+		}
+		fmt.Println("Source policy passed. Review code before running it.")
+		return nil
+	case "origin":
+		if len(args) != 2 {
+			return errors.New("usage: termkit origin ID")
+		}
+		snap, idx, err := remote.Load()
+		if err != nil {
+			return err
+		}
+		item, ok := remote.Find(idx, args[1])
+		if !ok {
+			return errors.New("component missing from synced registry")
+		}
+		fmt.Printf("%s v%s by %s\nRegistry %s\nSnapshot SHA-256 %s\nSource SHA-256 %s\n", item.ID, item.Version, item.Author, snap.URL, snap.Hash, item.SHA256)
+		if item.Origin == nil {
+			fmt.Println("No source origin recorded")
+		} else {
+			fmt.Println("Reported origin", item.Origin)
+		}
+		return nil
+	case "live":
+		return live(args[1:])
 	case "create":
 		if len(args) != 2 {
 			return errors.New("usage: termkit create ID")
@@ -193,6 +224,9 @@ func install(root *os.Root, name string, dry, fromRegistry bool) error {
 		}
 		data = []byte(item.Source)
 		fmt.Printf("Registry %s\n%s v%s by %s\nSHA-256 %s\n", snap.URL, item.ID, item.Version, item.Author, item.SHA256)
+		if item.Origin != nil {
+			fmt.Println("Reported origin", item.Origin)
+		}
 	} else {
 		data, err = registry.Source(name)
 	}

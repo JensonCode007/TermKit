@@ -5,7 +5,7 @@
   "description": "Show that a task is running.",
   "keys": "Watch the dots cycle. Press Esc to quit.",
   "author": "TermKit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "schemaVersion": 2,
   "properties": [
     {"id":"message","type":"text","label":"Message","default":"Installing TermKit...","limit":64},

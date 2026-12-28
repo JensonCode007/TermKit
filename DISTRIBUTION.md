@@ -28,6 +28,16 @@ Choose a repository, license and publishing account before making a public relea
 
 ## Releases
 
+### Inspect a component
+
+After syncing, run `termkit origin spinner` to inspect the cached source digest, registry address and reported origin. Older indexes can lack origin information. Hosting builds with Git metadata link to the build revision. The GitHub distribution workflow on main and release tags checks the exact source against Git history and records the latest commit affecting each source file. When GitHub associates an account with the commit author, the workflow includes its login and numeric ID. This account can differ from both the original contributor and the manifest author. Treat registry metadata as a claim until you verify the snapshot.
+
+### Verify a tagged build
+
+For releases produced by the updated workflow, verify the downloaded registry with `gh attestation verify index.json --repo JensonCode007/TermKit`. Repeat for the downloaded executable. Verify the workflow and revision in the result before using the release. Use the verified index file's SHA-256 as the pin when syncing the same snapshot. A live deployment can differ from the tagged snapshot.
+
+### Build a release
+
 Run `npm ci`, `npm run build`, `go test ./...` and `go vet ./...` with Node 22 and Go 1.27.5. Then run `node scripts/release.mjs v0.1.0` with Go on PATH, changing the version as needed. It stages Windows, Linux and macOS executables for AMD64 and ARM64, the exact registry index, and SHA256SUMS in `dist/<tag>/`.
 
 On GitHub, pull requests run the verification job without publishing. A pushed tag matching vMAJOR.MINOR.PATCH builds and checks the files and creates a **draft** GitHub Release. Review the tag, source, licenses, checksums and platform tests before publishing. The GitHub workflow requires GitHub Actions and repository write permission for the release job only.

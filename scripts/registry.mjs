@@ -9,6 +9,9 @@ import { createHash } from "node:crypto";
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 const seen = new Set();
 const items = [];
+const repository = process.env.GITHUB_REPOSITORY ||
+  [process.env.VERCEL_GIT_REPO_OWNER,process.env.VERCEL_GIT_REPO_SLUG].join("/");
+const commit = process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA;
 for (const root of ["components", "community"]) {
   for (const slug of readdirSync(root).sort()) {
     const dir = root + "/" + slug;
@@ -39,6 +42,9 @@ for (const root of ["components", "community"]) {
     const pkg = source.match(/^package ([a-z][a-z0-9_]*)$/m)?.[1];
     if (!pkg || pkg === "main") throw Error("Missing package in " + slug);
     items.push({
+      ...(/^[\w-]+\/[\w.-]+$/.test(repository) && /^[a-f0-9]{40}$/.test(commit)
+        ? { origin: { repository, commit, path: dir + "/component.go" } }
+        : {}),
       slug,
       name: meta.name,
       description: meta.description,

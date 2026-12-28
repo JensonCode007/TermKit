@@ -14,9 +14,9 @@ Press **F2** in the component picker or run `termkit personalize` to preview pro
 
 ### Build a Go application
 
-**Website** • Browse the gallery, open Source and copy the code into the displayed path in your Go module. Add the Bubble Tea and Lip Gloss dependencies below. The website uses simulated previews. The copied code is the real Go component.
+**Website** • Browse the gallery, open Source and copy the code into the displayed path in your Go module. Add the Bubble Tea and Lip Gloss dependencies below. The website uses captured Go views and simulated interactions. The copied code is the real Go component.
 
-**Terminal** • From a Windows checkout, run `.\install.ps1` in PowerShell. It builds the CLI into your user profile and adds its bin directory to your user PATH. Run it again after changing the CLI or components. On other platforms run `go install ./cmd/termkit` with Go 1.27.5 and put your Go bin directory on PATH.
+**Terminal** • [Download a binary](docs/install.md) or build from source. From a Windows checkout, run `.\install.ps1` in PowerShell. It builds the CLI into your user profile and adds its bin directory to your user PATH. Run it again after changing the CLI or components. On other platforms run `go install ./cmd/termkit` with Go 1.27.5 and put your Go bin directory on PATH.
 
 In a new terminal, change to the project that will receive the files. Run `termkit` and type a name, ID or category. Arrows select a result. Enter opens the live editor. Esc returns to search. Ctrl+S opens the export prompt and Enter saves the file. Use Ctrl+U to clear a text field. To save a second variant, change the export folder.
 
@@ -166,6 +166,6 @@ On a fresh checkout install Node 22 and Go 1.27.5. Run `npm ci` once, then `npm 
 
 [page.tsx](app/page.tsx) reads each component's metadata and source at build time. [gallery.tsx](app/gallery.tsx) simulates the interactions in React. Browser behavior must be updated separately when Go behavior changes. Refresh after editing Go files to see changes in the source panel.
 
-Run `npm run build` to export the site to out/. Serve that folder over HTTP. To publish on Vercel use the repository root, the build command above and the out directory. Choose a license and deployment account before launch.
+Run `npm run build` to export the site to out/. Serve that folder over HTTP. To publish on Vercel use the repository root, the build command above and the out directory.
 
-See [Contributing](CONTRIBUTING.md).
+[Install TermKit](docs/install.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)

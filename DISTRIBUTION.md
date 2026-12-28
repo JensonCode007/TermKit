@@ -20,11 +20,11 @@ The CLI requires a direct HTTPS index URL outside loopback, rejects redirects an
 
 ## Hosting
 
-Choose a repository, license and publishing account before making a public release. Keep the ignored local `ui/` exports, toolchains, cache and binaries out of version control.
+Keep the ignored local `ui/` exports, toolchains, cache and binaries out of version control.
 
 - **Website and registry** • Deploy the Next.js static export from `npm run build` to a root-domain host. The CLI endpoint is `https://YOUR-DOMAIN/registry/v1/index.json`.
 - **Registry only** • The included GitHub workflow can serve the registry under a repository's Pages site. Set Pages to use GitHub Actions and set the repository variable `PUBLISH_REGISTRY` to `true`. Merges on main then deploy the verified registry under the Pages base URL at `registry/v1/index.json`. Use a dedicated Pages site because deployment replaces that site's previous contents.
-- **CLI default** • Set repository variable `TERMKIT_REGISTRY_URL` to that exact public HTTPS endpoint before tagging. Release builds use it for a first bare `termkit sync`. Developers can always pass an explicit URL. The locally staged binaries have no baked-in public origin.
+- **CLI default** • Set repository variable `TERMKIT_REGISTRY_URL` to that exact public HTTPS endpoint before tagging. Release builds use it for a first bare `termkit sync`. Developers can always pass an explicit URL. The default is https://termkit-five.vercel.app/registry/v1/index.json.
 
 ## Releases
 
@@ -38,8 +38,8 @@ For releases produced by the updated workflow, verify the downloaded registry wi
 
 ### Build a release
 
-Run `npm ci`, `npm run build`, `go test ./...` and `go vet ./...` with Node 22 and Go 1.27.5. Then run `node scripts/release.mjs v0.1.0` with Go on PATH, changing the version as needed. It stages Windows, Linux and macOS executables for AMD64 and ARM64, the exact registry index, and SHA256SUMS in `dist/<tag>/`.
+Run `npm ci`, `npm run build`, `go test ./...` and `go vet ./...` with Node 22 and Go 1.27.5. Then run `node scripts/release.mjs v0.5.0` with Go on PATH, changing the version as needed. It stages Windows, Linux and macOS executables for AMD64 and ARM64, the exact registry index, and SHA256SUMS in `dist/<tag>/`.
 
-On GitHub, pull requests run the verification job without publishing. A pushed tag matching vMAJOR.MINOR.PATCH builds and checks the files and creates a **draft** GitHub Release. Review the tag, source, licenses, checksums and platform tests before publishing. The GitHub workflow requires GitHub Actions and repository write permission for the release job only.
+On GitHub, pull requests run the verification job without publishing. A pushed tag matching vMAJOR.MINOR.PATCH builds and checks the files and creates a draft GitHub Release after native startup checks and attestation. The approved v0.5.0 launch publishes automatically. Later releases remain drafts. Review the tag, source, licenses, checksums and platform tests before publishing. The GitHub workflow requires GitHub Actions and repository write permission for the release job only.
 
 To install a published binary, download the executable matching your OS and processor, compare the SHA-256 to the release digest, rename it to `termkit` (Windows uses `termkit.exe`) and place it in a directory on PATH. On Unix, give it executable permission. Run `termkit version` to verify. These builds are unsigned. No signing credentials are included.

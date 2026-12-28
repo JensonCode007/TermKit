@@ -98,8 +98,41 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  release:
+  smoke:
     needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: binaries
+          path: dist
+      - name: Start the native release binary and test the contribution workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) platform=linux; ext="" ;;
+            Windows) platform=windows; ext=.exe ;;
+            macOS) platform=darwin; ext="" ;;
+          esac
+          case "$RUNNER_ARCH" in
+            X64) arch=amd64 ;;
+            ARM64) arch=arm64 ;;
+          esac
+          bin="./dist/$GITHUB_REF_NAME/termkit-$GITHUB_REF_NAME-$platform-$arch$ext"
+          chmod +x "$bin"
+          "$bin" version | tr -d '\r' | grep -Fx "termkit $GITHUB_REF_NAME"
+          "$bin" list | grep spinner
+          "$bin" create smoke-widget
+          "$bin" validate smoke-widget
+          "$bin" audit smoke-widget
+
+  release:
+    needs: smoke
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,6 +147,12 @@ jobs:
         uses: actions/attest@v4
         with:
           subject-path: 'dist/*/*'
-      - run: gh release create "$GITHUB_REF_NAME" "dist/$GITHUB_REF_NAME/"* --draft --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY"
+          create-storage-record: false
+      - name: Stage downloads and publish the approved first release
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/$GITHUB_REF_NAME/"* --draft --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY" --notes "Download the file for your platform and rename it to termkit (termkit.exe on Windows). [Setup and verification](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md)."
+          if [ "$GITHUB_REF_NAME" = v0.5.0 ]; then
+            gh release edit "$GITHUB_REF_NAME" --draft=false --repo "$GITHUB_REPOSITORY"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}

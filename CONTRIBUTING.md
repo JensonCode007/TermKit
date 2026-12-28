@@ -1,5 +1,7 @@
 # Adding a component
 
+[Report a bug or propose a component](https://github.com/JensonCode007/TermKit/issues/new/choose). By submitting a component you agree to distribute it under the [MIT license](LICENSE). Include credit and any required notices.
+
 For a new configurable component, start with the [contributor tools and manifest guide](docs/contributor-sdk.md). The source-only workflow below remains available.
 
 Run `termkit audit community/<id>` before executing local code. Run `go run ./cmd/audit` from the repository root to check every submission. The scanner parses the component and its test without importing either. It checks file types, package startup hooks, compiler directives, hidden control characters and import restrictions. See [the import list](internal/policy/source.go). Submit only `component.json`, `component.go`, `component_test.go` and optional `README.md` and `LICENSE`. A passing scan still requires human review, especially of test behavior, dependencies, workflow changes and permissions.
@@ -24,5 +26,5 @@ Copy components/spinner into components/your-name. Use a unique lowercase slug w
 - Regenerate previews. If you add an optional simulation, document differences. Keep it local and predictable. Never run submitted Go code on the website.
 - Run gofmt, go test ./... and npm run build. Try the demo with the keyboard in both a small and a large terminal.
 
-When the repository opens, submit a pull request with a screenshot, test results, attribution and any known preview differences. Maintainers review source, dependencies, rights to redistribute, keyboard behavior and preview accuracy before merging.
+Submit a pull request with a screenshot, test results, attribution and any known preview differences. Maintainers review source, dependencies, rights to redistribute, keyboard behavior and preview accuracy before merging.
 

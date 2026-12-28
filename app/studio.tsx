@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, ArrowRight } from "lucide-react";
 import frames from "./session.json";
+import designer from "./designer.json";
+import { Copy, Check } from "lucide-react";
 
 function usePlayback(length: number, period: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,6 +40,171 @@ function usePlayback(length: number, period: number) {
 }
 
 const shapes = ["Butterfly", "Bloom", "Orbit"];
+
+const designSteps = [
+  [
+    "Try a look",
+    "Use ↑ ↓ to pick a setting and ← → to change it. Press Enter to try the prompt temporarily. Type exit to come back.",
+  ],
+  [
+    "Keep it",
+    "Press A. Choose Apply PowerShell prompt for the text before each command, or Apply Windows Terminal theme for the colors. Press Enter, then open a new tab.",
+  ],
+  [
+    "Undo it",
+    "Open the designer again and press A. Pick the matching Restore option and press Enter. TermKit uses your backup to bring the old look back.",
+  ],
+];
+
+export function Personalize() {
+  const { ref, time, seek, play, playing } = usePlayback(180, 125);
+  const [copy, setCopy] = useState("Copy command");
+  const step = time < 84 ? 0 : time < 132 ? 1 : 2;
+  const index =
+    step === 0
+      ? Math.min(10, Math.floor(time / 6))
+      : step === 1
+        ? time < 108
+          ? 11
+          : 12
+        : time < 156
+          ? 13
+          : 14;
+  const command = "termkit personalize";
+  return (
+    <section id="customize">
+      <span className="eyebrow">TERMINAL CUSTOMIZATION</span>
+      <h2>Make your terminal yours</h2>
+      <p className="intro">
+        Change the colors, show the time or display just the current folder
+        instead of its full path. This demo is a replay. It won’t change
+        anything on your computer.
+      </p>
+      <details>
+        <summary>First time using TermKit? Set it up on Windows</summary>
+        <ol>
+          <li>
+            Install <a href="https://go.dev/dl/">Go for Windows</a> (1.27.5 or
+            later). TermKit uses it for setup. You won’t need to write code.
+          </li>
+          <li>
+            <a href="https://github.com/JensonCode007/TermKit/archive/refs/heads/main.zip">
+              Download the TermKit ZIP
+            </a>
+            , choose <strong>Extract All</strong> and open the folder containing{" "}
+            <code>install.ps1</code>.
+          </li>
+          <li>
+            In File Explorer, type <code>powershell</code> in the address bar
+            and press Enter. If you trust the downloaded project, run{" "}
+            <code>.\install.ps1</code>. This installs TermKit for your account.
+          </li>
+        </ol>
+      </details>
+      <div className="launch">
+        <span>
+          Open PowerShell from the Windows Start menu. Paste this command and
+          press Enter.
+        </span>
+        <button
+          title={copy}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(command);
+              setCopy("Copied");
+            } catch {
+              setCopy("Select the command to copy it manually");
+            }
+            window.setTimeout(() => setCopy("Copy command"), 2500);
+          }}
+        >
+          <code>{command}</code>
+          {copy === "Copied" ? <Check /> : <Copy />}
+          <span aria-live="polite">
+            {copy === "Copy command"
+              ? "Copy"
+              : copy === "Copied"
+                ? "Copied"
+                : "Copy manually"}
+          </span>
+        </button>
+      </div>
+      <div className="walk" ref={ref}>
+        <ol>
+          {designSteps.map(([name, desc], i) => (
+            <li key={name}>
+              <button
+                aria-current={i === step ? "step" : undefined}
+                onClick={() => {
+                  seek([60, 84, 132][i]);
+                  play(false);
+                }}
+              >
+                <span>{i + 1}</span>
+                <div>
+                  <h3>{name}</h3>
+                  <p>{desc}</p>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="step-caption">{designSteps[step][1]}</p>
+        <div
+          className={"screen designer " + (index === 0 ? "midnight" : "lagoon")}
+        >
+          <div className="screen-top">
+            PowerShell / {designSteps[step][0]}
+            <button
+              aria-label={playing ? "Pause designer" : "Play designer"}
+              onClick={() => play(!playing)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <button
+              aria-label="Replay designer"
+              onClick={() => {
+                seek(0);
+                play(true);
+              }}
+            >
+              <RotateCcw />
+            </button>
+          </div>
+          <pre>
+            {designer[index].split("\n").map((line, i) => (
+              <span
+                key={i}
+                className={
+                  line.startsWith("›")
+                    ? "cursor-line"
+                    : i === 0 || (step === 0 && i >= 7)
+                      ? "accent"
+                      : ""
+                }
+              >
+                {line + "\n"}
+              </span>
+            ))}
+          </pre>
+          <div className="key-hint">
+            {step === 0
+              ? "↑ ↓ Pick   ← → Change   Enter Try"
+              : "A Apply / restore   Enter Confirm"}
+          </div>
+          <div className="track">
+            <div style={{ width: ((time + 1) / 180) * 100 + "%" }} />
+          </div>
+        </div>
+      </div>
+      <p className="hint">
+        <strong>On Mac or Linux?</strong> Choose Bash or Zsh in the designer.
+        Press Enter to try it or E to export the files. Automatic setup and
+        restore are currently available on Windows.
+      </p>
+    </section>
+  );
+}
 function path(index: number) {
   const points: number[] = [];
   let minX = Infinity,

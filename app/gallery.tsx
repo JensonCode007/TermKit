@@ -1,6 +1,6 @@
 "use client";
 import Stack from "./stack";
-import { Sketch, Walkthrough } from "./studio";
+import { Sketch, Walkthrough, Personalize } from "./studio";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -291,7 +291,40 @@ export default function Gallery({ items }: { items: Item[] }) {
         .includes(query.trim().toLowerCase()),
   );
   return (
-    <main className={light ? "light" : ""}>
+    <main
+      className={light ? "light" : ""}
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        const link = (event.target as Element).closest<HTMLAnchorElement>(
+          'a[href^="#"]',
+        );
+        const target = link && document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            target.animate(
+              [
+                { opacity: 0.56, transform: "translateY(8px)" },
+                { opacity: 1, transform: "translateY(0)" },
+              ],
+              { duration: 550, easing: "ease-out" },
+            );
+          },
+          { rootMargin: "0px 0px -22% 0px" },
+        );
+        observer.observe(target);
+        window.setTimeout(() => observer.disconnect(), 2000);
+      }}
+    >
       <header>
         <div className="wrap flex items-center">
           <a href="./" className="brand">
@@ -303,6 +336,7 @@ export default function Gallery({ items }: { items: Item[] }) {
           <nav>
             <a href="#components">Components</a>
             <a href="#workflow">How it works</a>
+            <a href="#customize">Customize</a>
             <button onClick={() => open("Docs")}>Docs</button>
             <button onClick={() => open("Contribute")}>
               Contribute <ArrowUpRight />
@@ -380,9 +414,6 @@ export default function Gallery({ items }: { items: Item[] }) {
             <button className="secondary" onClick={() => open("Docs")}>
               <BookOpen /> Get started
             </button>
-            <a className="tour-link" href="#workflow">
-              How it works
-            </a>
           </div>
         </section>
         <section id="components">
@@ -455,6 +486,7 @@ export default function Gallery({ items }: { items: Item[] }) {
           </div>
         </section>
         <Walkthrough />
+        <Personalize />
         <footer>
           TermKit <span>Go snapshots · Open a component for details</span>
         </footer>

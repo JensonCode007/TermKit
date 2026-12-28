@@ -203,11 +203,11 @@ main:not(.light) .meadow i {
   color: var(--green);
   overflow: hidden;
 }
-#workflow {
+:is(#workflow, #customize) {
   padding-top: 65px;
   scroll-margin-top: 10px;
 }
-#workflow h2 {
+:is(#workflow, #customize) h2 {
   margin: 9px 0 26px;
   font-size: clamp(26px, 3vw, 38px);
   line-height: 1.15;
@@ -421,7 +421,7 @@ main:not(.light) .meadow i {
   .tools button {
     padding: 0 8px;
   }
-  #workflow {
+  :is(#workflow, #customize) {
     padding-top: 42px;
   }
   .screen-top {
@@ -452,5 +452,169 @@ main:not(.light) .meadow i {
   }
   main :is(input, textarea, pre, code, [contenteditable="true"]) {
     cursor: text;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  dialog[open] {
+    animation: open-guide 0.27s ease-out;
+  }
+  @keyframes open-guide {
+    from {
+      opacity: 0.2;
+      transform: translateY(5px);
+    }
+  }
+}
+#customize .intro,
+#customize details,
+.launch {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+#customize .intro {
+  margin: -10px 0 16px;
+  max-width: 68ch;
+}
+#customize details {
+  margin-bottom: 20px;
+}
+#customize summary {
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 550;
+}
+#customize details ol {
+  list-style: decimal;
+  padding: 14px 10px 0 24px;
+  max-width: 80ch;
+}
+#customize details li {
+  margin-bottom: 6px;
+}
+#customize details a {
+  display: inline;
+  text-decoration: underline;
+  color: var(--green);
+}
+.launch {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 30px;
+}
+.launch button {
+  font-size: 13px;
+  gap: 10px;
+  background: var(--on);
+  border-radius: 8px;
+  padding: 12px 15px;
+  color: var(--green);
+}
+.launch code {
+  color: var(--text);
+  user-select: all;
+  font: 14px var(--mono);
+}
+.designer {
+  background: #061c29;
+  transition: background-color 0.5s;
+}
+.designer.midnight {
+  background: #090b0c;
+}
+.designer.lagoon .accent {
+  color: #4be5f4;
+}
+.designer .cursor-line {
+  color: #ffa275;
+  font-weight: 650;
+}
+.designer.midnight .cursor-line {
+  color: #af93ff;
+}
+.designer pre {
+  min-height: calc(9lh + 8cqw);
+  font-size: clamp(9px, 3.35cqw, 15px);
+}
+.key-hint {
+  font: clamp(10px, 3cqw, 13px) var(--mono);
+  padding: 0 4cqw 5cqw;
+  color: #b8cbdc;
+}
+@media (min-width: 851px) and (max-width: 1180px) {
+  header nav {
+    margin-left: 20px;
+    gap: 14px;
+    font-size: 13px;
+  }
+  header nav a:first-child {
+    display: none;
+  }
+  header .search {
+    width: 205px;
+  }
+  header .search input {
+    min-width: 0;
+    width: 100%;
+  }
+  header kbd {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  header .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 10px;
+    padding: 12px 0;
+  }
+  header nav {
+    display: contents;
+  }
+  header nav a,
+  header nav a:first-child {
+    display: flex;
+    order: 6;
+    width: 33.333%;
+    font-size: 13px;
+    min-height: 34px;
+    white-space: nowrap;
+  }
+  header nav button:first-of-type {
+    margin-left: auto;
+  }
+  header nav button {
+    margin-left: 12px;
+  }
+  header .search {
+    margin-left: 12px;
+  }
+  #customize .step-caption {
+    min-height: 6.5em;
+  }
+}
+@media (max-width: 680px) {
+  header .search {
+    margin-left: 0;
+  }
+  header nav button {
+    margin-left: 8px;
+  }
+  header nav a,
+  header nav a:first-child {
+    font-size: 12px;
+  }
+  .launch {
+    gap: 10px;
+  }
+  #customize .intro,
+  .launch,
+  #customize details {
+    font-size: 14px;
   }
 }

@@ -437,3 +437,20 @@ main:not(.light) .meadow i {
     content: "zzz";
   }
 }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  main,
+  dialog,
+  dialog::backdrop {
+    cursor:
+      url("/termkit.svg") 1 1,
+      auto;
+  }
+  main :is(a[href], button:enabled, .menu div) {
+    cursor:
+      url("/termkit-link.svg") 1 1,
+      pointer;
+  }
+  main :is(input, textarea, pre, code, [contenteditable="true"]) {
+    cursor: text;
+  }
+}

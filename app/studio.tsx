@@ -389,11 +389,11 @@ export function Composer() {
   ];
   return (
     <section id="composer">
-      <span className="eyebrow">PHASE 1 · VISUAL COMPOSER</span>
+      <span className="eyebrow">PHASE 2 · VISUAL COMPOSER</span>
       <h2>Build a terminal layout</h2>
       <div className="compose-demo">
         <div>
-          <p>Try the layout controls in this browser demo. In the terminal, drag borders, edit each component and save your design or export a runnable Go project.</p>
+          <p>Try the layout controls here. In the terminal, press T to choose from five starter templates, P to style a panel and E to connect events. Export your design as a runnable Go project.</p>
           <div className="compose-tools">
             {actions.map(({ name, active, toggle }) => (
               <button key={name} aria-pressed={active} onClick={() => toggle(!active)}>{name}</button>

@@ -1,0 +1,13 @@
+package main
+
+import (
+ "testing"
+ tea "charm.land/bubbletea/v2"
+)
+
+func TestDashboardNavigation(t *testing.T) {
+ app := application{newApp()}
+ if len(app.Blocks)==0 || app.View().Content=="" { t.Fatal("empty dashboard") }
+ next,_:=app.Update(tea.KeyPressMsg{Code:tea.KeyTab})
+ if next.(application).Focus!=1%len(app.Blocks){ t.Fatal("unexpected focus after Tab") }
+}

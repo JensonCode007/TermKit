@@ -1,0 +1,22 @@
+package main
+
+import (
+ "log"
+
+ tea "charm.land/bubbletea/v2"
+ "example.com/dashboard/internal/layout"
+)
+
+type application struct{ layout.App }
+
+func (m application) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+ next, cmd := m.App.Update(msg)
+ m.App = next.(layout.App)
+ return m, tea.Batch(cmd, handleUpdate(&m.App,msg))
+}
+
+func main() {
+ if _, err := tea.NewProgram(application{newApp()}).Run(); err != nil {
+  log.Fatal(err)
+ }
+}

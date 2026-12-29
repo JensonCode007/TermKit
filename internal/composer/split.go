@@ -18,7 +18,7 @@ func initial(n int, grid bool) *layout.Split {
 	if grid {
 		first = 2
 	}
-	return &layout.Split{First: initial(first, grid), Second: initial(n-first, grid), Percent: 100 * first / n}
+	return &layout.Split{First: initial(first, grid), Second: initial(n-first, grid), Percent: max(10, 100*first/n)}
 }
 
 func remove(s *layout.Split, i int) *layout.Split {

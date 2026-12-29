@@ -7,12 +7,23 @@ import (
 	"strings"
 )
 
+type Connection struct {
+	Source, Event, Target, Action string
+	Value                         int
+}
+
+type Style struct{ Title, Frame, Padding, Align string }
 type Block struct {
-	Name  string
-	Model tea.Model
+	Style  Style
+	Paused bool
+	Name   string
+	Model  tea.Model
 }
 
 type App struct {
+	Connections               []Connection
+	Fired                     func(before, after tea.Model) string
+	Apply                     func(*Block, Connection)
 	Cells                     []image.Rectangle
 	Drop                      string
 	Root                      *Split
@@ -56,7 +67,23 @@ func (a App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		model, cmd := b.Model.Update(msg)
-		a.Blocks[i].Model = model
+		if !b.Paused {
+			a.Blocks[i].Model = model
+		}
+		// Dispatch only direct user events, after the source has updated.
+		if _, ok := msg.(tea.KeyPressMsg); ok && len(a.Connections) > 0 {
+			event := a.Fired(b.Model, model)
+			for _, r := range a.Connections {
+				if r.Source == b.Name && event == r.Event {
+					for j, target := range a.Blocks {
+						if target.Name == r.Target {
+							a.Apply(&a.Blocks[j], r)
+							break
+						}
+					}
+				}
+			}
+		}
 		if cmd != nil {
 			cmds = append(cmds, cmd)
 		}
@@ -119,17 +146,47 @@ func (a App) View() tea.View {
 func (a App) card(i, width, height int) string {
 	b := a.Blocks[i]
 	color := "#8192A8"
-	label := "  " + b.Name
+	name := b.Style.Title
+	if name == "" {
+		name = b.Name
+	}
+	label := "  " + name
 	if i == a.Focus {
 		color = a.Accent
-		label = "› " + b.Name
+		label = "› " + name
 	}
 	if b.Name == a.Drop {
 		color = "#FFBD75"
-		label = "↔ " + b.Name
+		label = "↔ " + name
+	}
+	if b.Paused {
+		label += " [paused]"
 	}
 	title := lg.NewStyle().Bold(true).Foreground(lg.Color(color)).Render(label)
-	return lg.NewStyle().Border(lg.RoundedBorder()).BorderForeground(lg.Color(color)).Padding(0, 1).Width(width).Height(height).Render(title + "\n" + b.Model.View().Content)
+	border := lg.RoundedBorder()
+	switch b.Style.Frame {
+	case "Square":
+		border = lg.NormalBorder()
+	case "Double":
+		border = lg.DoubleBorder()
+	case "Thick":
+		border = lg.ThickBorder()
+	}
+	pad := 1
+	switch b.Style.Padding {
+	case "Compact":
+		pad = 0
+	case "Wide":
+		pad = 2
+	}
+	align := lg.Left
+	switch b.Style.Align {
+	case "Center":
+		align = lg.Center
+	case "Right":
+		align = lg.Right
+	}
+	return lg.NewStyle().Border(border).BorderForeground(lg.Color(color)).Padding(0, pad).Align(align).Width(width).Height(height).Render(title + "\n" + b.Model.View().Content)
 
 }
 

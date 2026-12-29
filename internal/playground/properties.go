@@ -9,7 +9,10 @@ import (
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
+
+	"termkit.local/gallery/community/confirm"
 	"termkit.local/gallery/components/spinner"
+	"termkit.local/gallery/internal/layout"
 )
 
 // Properties shares the component editors' field definitions and key handling.
@@ -17,6 +20,9 @@ type Properties struct{ m Model }
 
 func NewProperties(id string) Properties {
 	fields := fieldsFor(id)
+	if id == "confirm" {
+		fields = []setting{textSetting("Question", confirm.New().Question, 64)}
+	}
 	if id == "spinner" {
 		fields = slices.Clone(spinnerFields)
 	}
@@ -26,6 +32,7 @@ func NewProperties(id string) Properties {
 			fields[i].value = len(f.options)
 		}
 	}
+	fields = append(fields, textSetting("Panel title", "", 24), pick("Frame", "Rounded", "Square", "Double", "Thick"), pick("Padding", "Normal", "Compact", "Wide"), pick("Align", "Left", "Center", "Right"))
 	return Properties{Model{id: id, fields: fields}}
 }
 
@@ -113,8 +120,18 @@ func (p *Properties) Restore(values map[string]string) error {
 	return nil
 }
 
+func (p Properties) Style() layout.Style {
+	f := p.m.fields[len(p.m.fields)-4:]
+	return layout.Style{Title: f[0].entry.Text, Frame: f[1].selected(), Padding: f[2].selected(), Align: f[3].selected()}
+}
 func (p Properties) Component(accent string) tea.Model {
-	f := p.m.fields
+	f := p.m.fields[:len(p.m.fields)-4]
+	p.m.fields = f
+	if p.m.id == "confirm" {
+		m := confirm.New()
+		m.Question = f[0].text(m.Question)
+		return m
+	}
 	if p.m.id == "spinner" {
 		if c := f[colorField]; c.selected() != "Theme" {
 			accent = spinnerColors[c.value].value
@@ -128,6 +145,7 @@ func (p Properties) Component(accent string) tea.Model {
 }
 
 func ComponentSource(id string, model tea.Model) ([]byte, error) {
+
 	if s, ok := model.(spinner.Spinner); ok {
 		return configuredSource(id, s.Config)
 	}

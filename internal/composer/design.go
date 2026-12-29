@@ -16,27 +16,28 @@ import (
 )
 
 type design struct {
-	Root    *layout.Split `json:",omitempty"`
-	Version int
-	Grid    bool
-	Gap     int
-	Accent  string
-	Blocks  []block
+	Connections []layout.Connection `json:",omitempty"`
+	Root        *layout.Split       `json:",omitempty"`
+	Version     int
+	Grid        bool
+	Gap         int
+	Accent      string
+	Blocks      []block
 }
 type block struct {
 	ID         string
 	Properties map[string]string
 }
 
-func (e editor) save(root string) (string, error) {
-	d := design{Version: 1, Grid: e.app.Grid, Gap: e.app.Gap, Accent: e.app.Accent}
-	if e.app.Root != nil {
-		d.Version = 2
-		d.Root = e.app.Root
-	}
+func (e editor) snapshot() design {
+	d := design{Version: 5, Grid: e.app.Grid, Gap: e.app.Gap, Accent: e.app.Accent, Root: e.app.Root, Connections: e.app.Connections}
 	for _, b := range e.app.Blocks {
 		d.Blocks = append(d.Blocks, block{b.Name, e.props[b.Name].Values()})
 	}
+	return d
+}
+func (e editor) save(root string) (string, error) {
+	d := e.snapshot()
 	name := "design.json"
 	var f *os.File
 	var err error
@@ -83,8 +84,18 @@ func Open(path string) (tea.Model, error) {
 	if err = dec.Decode(&d); err != nil {
 		return nil, err
 	}
+	if dec.Decode(new(any)) != io.EOF {
+		return nil, invalid
+	}
+	return restore(d)
+}
+func restore(d design) (tea.Model, error) {
+	invalid := errors.New("invalid or unsupported TermKit design")
 	index := slices.Index(colors, d.Accent)
-	if dec.Decode(new(any)) != io.EOF || !(d.Version == 1 && d.Root == nil || d.Version == 2 && d.Root != nil && len(d.Blocks) <= len(ids) && d.Root.Valid(len(d.Blocks))) || index < 0 || d.Gap < 0 || d.Gap > 2 || len(d.Blocks) == 0 {
+	if len(d.Blocks) > maxPanels || d.Version < 1 || d.Version > 5 || d.Version < 4 && len(d.Connections) > 0 || d.Version == 1 && d.Root != nil || d.Version == 2 && d.Root == nil || d.Root != nil && !d.Root.Valid(len(d.Blocks)) {
+		return nil, invalid
+	}
+	if index < 0 || d.Gap < 0 || d.Gap > 2 || len(d.Blocks) == 0 {
 		return nil, invalid
 	}
 	e := New().(editor)
@@ -92,15 +103,27 @@ func Open(path string) (tea.Model, error) {
 	clear(e.props)
 	e.palette, e.app.Grid, e.app.Gap = index, d.Grid, d.Gap
 	for _, b := range d.Blocks {
-		if _, exists := e.props[b.ID]; exists || !slices.Contains(ids, b.ID) {
+		if _, exists := e.props[b.ID]; exists || !validName(b.ID) || d.Version < 3 && kind(b.ID) != b.ID {
 			return nil, invalid
 		}
 		e.add(b.ID)
 		p := e.props[b.ID]
-		if err = p.Restore(b.Properties); err != nil {
+		if d.Version < 5 {
+			defaults := p.Values()
+			for _, k := range []string{"Panel title", "Frame", "Padding", "Align"} {
+				if _, ok := b.Properties[k]; !ok && b.Properties != nil {
+					b.Properties[k] = defaults[k]
+				}
+			}
+		}
+		if err := p.Restore(b.Properties); err != nil {
 			return nil, err
 		}
 		e.props[b.ID] = p
+	}
+	e.app.Connections = d.Connections
+	if !validConnections(e.app) {
+		return nil, invalid
 	}
 	e.app.Root = d.Root
 	e.app.Focus = 0
@@ -120,10 +143,12 @@ func (e *editor) render(id string, p playground.Properties) {
 		}
 		model := p.Component(e.app.Accent)
 		if s, ok := model.(spinner.Spinner); ok {
-			s.Frame = e.clock.Frame
-			e.clock = s
+			if prev, ok := b.Model.(spinner.Spinner); ok {
+				s.Frame = prev.Frame
+			}
 			model = s
 		}
 		e.app.Blocks[i].Model = model
+		e.app.Blocks[i].Style = p.Style()
 	}
 }

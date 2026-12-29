@@ -4,7 +4,7 @@ Build terminal interfaces with editable Go components, design a shell prompt, or
 
 [Component gallery](https://termkit-five.vercel.app/) · [Install TermKit](docs/install.md) · [Composer guide](docs/compose.md)
 
-## Phase 1 · Visual composer
+## Visual composer
 
 The composer is available on `main`. The v0.5.0 downloads cover component editing and terminal personalization. To try the composer, install Go 1.27.5 or later and run these commands in a new directory.
 
@@ -23,20 +23,22 @@ Press **H** then **2** to place progress beside the spinner. Press **V** then **
 | Ctrl+D | Save a JSON snapshot. Reopen it with `go run ./cmd/termkit compose design.json` |
 | Ctrl+S | Export a standalone Go project. In the generated directory, run `go run .` |
 
-Each of the five built-in components can appear once. Preview interactions are temporary. You supply the application logic in the exported project.
+Press **D** to duplicate a panel and edit each copy independently. Preview interactions are temporary. You supply the application logic in the exported project.
 
 ## Phase 2 roadmap
 
-| Feature | Priority |
-| --- | --- |
-| Starter application templates | High |
-| Component event connections | High |
-| Advanced Go application export | High |
-| Multiple instances of the same component | High |
-| Community components inside the composer | High |
-| Undo and redo | Medium |
-| Additional layout and styling controls | Medium |
-| Larger component library | High |
+Press **T** to choose a [starter template](docs/compose.md#starter-templates), or run `go run ./cmd/termkit compose --template deploy`. Use **Z** to undo and **Y** to redo. In the source build, press **2**, **D**, then **P** to edit a second progress bar. Press **E** to [connect component events](docs/compose.md#connect-components) and export the behavior as Go code. Run `go run ./cmd/termkit export design.json` to [generate a standalone project](docs/compose.md#export-a-go-project) without opening the composer.
+
+| Feature | Priority | Source build |
+| --- | --- | --- |
+| Starter application templates | High | Five templates |
+| Component event connections | High | Available |
+| Advanced Go application export | High | Available |
+| Multiple instances of the same component | High | Available |
+| Community components inside the composer | High | Reviewed Confirmation panel (6) |
+| Undo and redo | Medium | 64 changes per session |
+| Additional layout and styling controls | Medium | Titles, borders, padding and alignment |
+| Larger component library | High | Planned |
 
 ## Choose your workflow
 

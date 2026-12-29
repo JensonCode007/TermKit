@@ -5,7 +5,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"termkit.local/gallery/components/spinner"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	lg "charm.land/lipgloss/v2"
@@ -38,7 +40,7 @@ func TestCompose(t *testing.T) {
 
 func TestStandalone(t *testing.T) {
 	e := New().(editor)
-	for _, r := range "345csh2v3" {
+	for _, r := range "345csh2v3d1d2d" {
 		e = key(e, r)
 	}
 	e.app.Width = 40
@@ -46,16 +48,16 @@ func TestStandalone(t *testing.T) {
 		t.Fatalf("narrow layout width %d", w)
 	}
 	root := t.TempDir()
-	dir, err := export(root, e.app)
+	dir, err := e.export(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "main.go")
+	path := filepath.Join(dir, "app.go")
 	src, err := os.ReadFile(path)
 	if err != nil || !strings.Contains(string(src), colors[1]) || strings.Contains(string(src), "termkit.local") {
 		t.Fatal(err, string(src))
 	}
-	other, err := export(root, New().(editor).app)
+	other, err := New().(editor).export(root)
 	if err != nil || dir == other {
 		t.Fatal("export collision", err)
 	}
@@ -111,7 +113,7 @@ func TestDesignRoundTrip(t *testing.T) {
 			t.Fatal(b.Name)
 		}
 	}
-	dir, err := export(root, other.app)
+	dir, err := other.export(root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,5 +180,60 @@ func TestNested(t *testing.T) {
 	e = key(e, 'g')
 	if e.app.Root != nil {
 		t.Fatal("reset")
+	}
+}
+
+func TestIndependentInstances(t *testing.T) {
+	e := New().(editor)
+	for _, k := range "2hdp" {
+		e = key(e, k)
+	}
+	e = key(key(e, tea.KeyRight), tea.KeyEnter)
+	for _, k := range "1vd" {
+		e = key(e, k)
+	}
+	root := t.TempDir()
+	path, err := e.save(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e = loaded.(editor)
+	if !e.app.Root.Valid(4) {
+		t.Fatal("split lost")
+	}
+	for name, want := range map[string]int{"progress": 70, "progress-2": 75} {
+		if e.props[name].Component(e.app.Accent).(progress.Progress).Percent != want {
+			t.Fatal(name)
+		}
+	}
+	e = key(key(e, tea.KeyTab), 'p')
+	for range 3 {
+		e = key(e, tea.KeyTab)
+	}
+	e = key(key(e, tea.KeyRight), tea.KeyEnter)
+	e.animate(e.started.Add(900 * time.Millisecond))
+	for i, want := range []int{10, 9} {
+		if got := e.app.Blocks[i].Model.(spinner.Spinner).Frame; got != want {
+			t.Fatalf("spinner %d got %d", i, got)
+		}
+	}
+	dir, err := e.export(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{"progress": "Percent: 70", "progress-2": "Percent: 75"} {
+		data, err := os.ReadFile(filepath.Join(dir, "components", name, "component.go"))
+		if err != nil || !strings.Contains(string(data), want) {
+			t.Fatal(name, err)
+		}
+	}
+	for _, name := range []string{"progress-../file", "spinner-02", "select-0", "input-1", "unknown-2"} {
+		if validName(name) {
+			t.Fatal(name)
+		}
 	}
 }

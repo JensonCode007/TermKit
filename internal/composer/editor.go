@@ -9,16 +9,19 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	lg "charm.land/lipgloss/v2"
-	"termkit.local/gallery/components/spinner"
+
 	"termkit.local/gallery/internal/layout"
 	"termkit.local/gallery/internal/playground"
 )
 
-var ids = []string{"spinner", "progress", "select", "input", "status"}
+var ids = []string{"spinner", "progress", "select", "input", "status", "confirm"}
 var colors = []string{"#6EE7AB", "#B097FF", "#5DD9FF", "#FF82AB", "#FFBD75"}
-var hints = map[string]string{"progress": "← → change progress", "select": "↑ ↓ choose • Enter confirm", "status": "Space toggle worker", "input": "Type • Enter lock/unlock", "spinner": "Automatic animation"}
+var hints = map[string]string{"confirm": "Y yes   N no   Backspace reset", "progress": "← → change progress", "select": "↑ ↓ choose • Enter confirm", "status": "Space toggle worker", "input": "Type • Enter lock/unlock", "spinner": "Automatic animation"}
 
 type editor struct {
+	history
+	picker  int
+	links   *links
 	mouse   pointer
 	pending string
 	level   int
@@ -29,19 +32,18 @@ type editor struct {
 	palette int
 	preview bool
 	notice  string
-	// Keep one animation clock even when the spinner is removed and added again.
-	clock spinner.Spinner
+	started time.Time
 }
 
 func New() tea.Model {
-	e := editor{props: make(map[string]playground.Properties), app: layout.App{Width: 80, Grid: true, Accent: colors[0]}, clock: spinner.New()}
+	e := editor{props: make(map[string]playground.Properties), app: layout.App{Fired: fired, Apply: apply, Width: 80, Grid: true, Accent: colors[0]}, started: time.Now()}
 	e.add("spinner")
 	e.add("progress")
 	e.app.Focus = 0
 	return e
 }
 
-func (e editor) Init() tea.Cmd { return e.clock.Init() }
+func (e editor) Init() tea.Cmd { return e.animate(e.started) }
 
 func (e *editor) add(id string) {
 	for i, b := range e.app.Blocks {
@@ -50,7 +52,7 @@ func (e *editor) add(id string) {
 			return
 		}
 	}
-	e.props[id] = playground.NewProperties(id)
+	e.props[id] = playground.NewProperties(kind(id))
 	e.app.Focus = len(e.app.Blocks)
 	e.app.Blocks = append(e.app.Blocks, layout.Block{Name: id})
 	e.paint()
@@ -62,7 +64,7 @@ func (e *editor) paint() {
 	}
 }
 
-func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (e editor) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	a := &e.app
 	switch m := msg.(type) {
 	case tea.WindowSizeMsg:
@@ -70,7 +72,7 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.Width, a.Height = m.Width, m.Height
 		return e, nil
 	case tea.MouseMsg:
-		if !e.preview && !e.editing && e.pending == "" {
+		if e.picker == 0 && e.links == nil && !e.preview && !e.editing && e.pending == "" {
 			e.handleMouse(m, time.Now())
 		}
 		return e, nil
@@ -86,6 +88,13 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if k == "ctrl+c" {
 			return e, tea.Quit
 		}
+		if e.picker > 0 {
+			return e.choose(k), nil
+		}
+		if e.links != nil {
+			e.linkKey(k)
+			return e, nil
+		}
 		if e.editing {
 			id := a.Blocks[a.Focus].Name
 			switch k {
@@ -100,10 +109,27 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return e, nil
 		}
+		if !e.preview && len(a.Blocks) >= maxPanels {
+			adding := k == "d"
+			if len(k) == 1 && k[0] >= '1' && k[0] <= '6' {
+				_, exists := e.props[ids[k[0]-'1']]
+				adding = !exists
+			}
+			if adding {
+				e.notice = fmt.Sprintf("Limit reached • %d panels", maxPanels)
+				e.pending = ""
+				return e, nil
+			}
+		}
+		if !e.preview && k == "d" {
+			e.duplicate(e.pending)
+			e.pending = ""
+			return e, nil
+		}
 		if e.pending != "" {
 			if k == "esc" {
 				e.pending = ""
-			} else if len(k) == 1 && k[0] >= '1' && k[0] <= '5' {
+			} else if len(k) == 1 && k[0] >= '1' && k[0] <= '6' {
 				e.split(ids[k[0]-'1'], e.pending == "h")
 				e.pending = ""
 			}
@@ -114,6 +140,9 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if e.preview && k == "esc" {
 			e.paint()
+			for j := range a.Blocks {
+				a.Blocks[j].Paused = false
+			}
 			e.preview = false
 			return e, nil
 		}
@@ -122,7 +151,7 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch k {
 			case "esc":
 				return e, tea.Quit
-			case "1", "2", "3", "4", "5":
+			case "1", "2", "3", "4", "5", "6":
 				id := ids[k[0]-'1']
 				e.level = 0
 				if _, ok := e.props[id]; !ok && a.Root != nil {
@@ -164,7 +193,9 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if len(a.Blocks) > 1 {
 					a.Root = remove(a.Root, i)
 					e.level = 0
-					delete(e.props, a.Blocks[i].Name)
+					id := a.Blocks[i].Name
+					a.Connections = slices.DeleteFunc(a.Connections, func(c layout.Connection) bool { return c.Source == id || c.Target == id })
+					delete(e.props, id)
 					a.Blocks = slices.Delete(a.Blocks, i, i+1)
 					a.Focus = min(i, len(a.Blocks)-1)
 				} else {
@@ -181,6 +212,10 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				a.Gap = (a.Gap + 1) % 3
 			case "enter":
 				e.preview = true
+			case "t":
+				e.picker = 1
+			case "e":
+				e.connect()
 			case "p":
 				e.editing = true
 				e.draft = e.props[a.Blocks[i].Name]
@@ -192,7 +227,7 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					e.notice = "Design saved • " + path
 				}
 			case "ctrl+s":
-				dir, err := export(".", *a)
+				dir, err := e.export(".")
 				if err != nil {
 					e.notice = err.Error()
 				} else {
@@ -210,21 +245,25 @@ func (e editor) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return e, nil
 		}
 	default:
-		next, cmd := e.clock.Update(msg)
-		e.clock = next.(spinner.Spinner)
-		for i, b := range a.Blocks {
-			if b.Name == "spinner" {
-				a.Blocks[i].Model = e.clock
-			}
+		if tick, ok := msg.(frameTime); ok {
+			return e, e.animate(time.Time(tick))
 		}
-		return e, cmd
+		return e, nil
 	}
 	next, cmd := a.Update(msg)
 	e.app = next.(layout.App)
 	return e, cmd
 }
 
-func (e editor) View() tea.View { return e.renderView(nil) }
+func (e editor) View() tea.View {
+	if e.picker > 0 {
+		return e.pickerView()
+	}
+	if e.links != nil {
+		return e.linkView()
+	}
+	return e.renderView(nil)
+}
 func (e editor) renderView(cells []image.Rectangle) tea.View {
 
 	a := e.app
@@ -248,10 +287,10 @@ func (e editor) renderView(cells []image.Rectangle) tea.View {
 	for i, id := range ids {
 		menu = append(menu, fmt.Sprintf("%d %s", i+1, id))
 	}
-	help := strings.Join(menu, "   ") + "\nTab focus   ↑ ↓ move   Del remove   G reset layout   C color   S gap\nH split right   V split below   ← → resize   B parent   R rotate\nP properties   Enter preview   Drag panel or divider\nCtrl+D save design   Ctrl+S export Go   Esc quit"
+	help := strings.Join(menu, "   ") + "\nTab focus   ↑ ↓ move   Del remove   G reset layout   C color   S gap\nH split right   V split below   ← → resize   B parent   R rotate\nE connections   D duplicate   P properties   Enter preview   Drag panel or divider\nT templates   Z undo   Y redo\nCtrl+D save design   Ctrl+S export Go   Esc quit"
 	if e.preview {
 		header = "TermKit / Live preview"
-		help = hints[a.Blocks[a.Focus].Name] + "\nTab focus   Esc edit"
+		help = hints[kind(a.Blocks[a.Focus].Name)] + "\nTab focus   Esc edit"
 	}
 	if e.editing {
 		help = "Tab move   ← → adjust   Ctrl+U clear   Enter apply   Esc cancel"
@@ -261,7 +300,7 @@ func (e editor) renderView(cells []image.Rectangle) tea.View {
 		if e.pending == "h" {
 			side = "to the right"
 		}
-		help = "Add or move " + side + " • Esc cancel\n" + strings.Join(menu, "   ")
+		help = "Add or move " + side + " • D duplicate • Esc cancel\n" + strings.Join(menu, "   ")
 	}
 	if e.notice != "" {
 		help += "\n" + accent.Render(e.notice)

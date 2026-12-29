@@ -1,0 +1,18 @@
+package main
+
+import (
+ tea "charm.land/bubbletea/v2"
+ "example.com/dashboard/internal/layout"
+)
+
+// handleUpdate runs after the focused component and its connections update.
+// Return a tea.Cmd for slow work. Handle its result message here on the next update.
+// Read app.Blocks[app.Focus].Name to identify the active component.
+func handleUpdate(app *layout.App, msg tea.Msg) tea.Cmd {
+ // Example shortcut: Ctrl+R resets all components to their initial values.
+ // if key, ok := msg.(tea.KeyPressMsg); ok && key.String() == "ctrl+r" {
+ //     fresh := newApp()
+ //     app.Blocks = fresh.Blocks
+ // }
+ return nil
+}

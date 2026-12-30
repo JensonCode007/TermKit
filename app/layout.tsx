@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/jersey-10/latin.css";
 import "@fontsource-variable/geist-mono/index.css";
@@ -13,7 +14,10 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
